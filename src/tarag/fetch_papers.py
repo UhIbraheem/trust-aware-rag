@@ -34,7 +34,7 @@ SEEDS = [
     ("SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation", None, "retrieval_agentic"),
     ("Adaptive Retrieval Without Self-Knowledge? Bringing Uncertainty Back Home", None, "retrieval_agentic"),
     ("Correctness is not Faithfulness in RAG Attributions", None, "evaluation"),
-    ("A Survey of RAG-Reasoning Systems in Large Language Models", None, "retrieval_agentic"),
+    ("A Survey of RAG-Reasoning Systems in Large Language Models", "2507.09477", "retrieval_agentic"),
     ("Generate but Verify: Answering with Faithfulness in RAG-based Question Answering", None, "hallucination"),
     ("SCMRAG: Self-Corrective Multihop Retrieval Augmented Generation System for LLM Agents", None, "retrieval_agentic"),
 ]
@@ -115,19 +115,28 @@ def _html_search(params: dict, advanced: bool = False) -> list[dict]:
     for block in t.split('<li class="arxiv-result">')[1:]:
         m = re.search(r'arxiv\.org/abs/([0-9]{4}\.[0-9]{4,5})', block)
         tm = re.search(r'<p class="title is-5 mathjax">(.*?)</p>', block, re.S)
+        am = re.search(r'<span class="abstract-full[^>]*>(.*?)</span>\s*</p>', block, re.S)
         if m and tm:
-            out.append({"arxiv_id": m.group(1), "title": _strip_tags(tm.group(1)), "authors": "", "year": ""})
+            out.append({"arxiv_id": m.group(1), "title": _strip_tags(tm.group(1)), "authors": "", "year": "",
+                        "abstract": _strip_tags(am.group(1)).replace("△ Less", "").strip() if am else ""})
     return out
 
 
 def _norm(s: str) -> str:
     """Lowercase, punctuation -> space, collapse whitespace ("Self-aware" -> "self aware")."""
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]", " ", s.lower())).strip()
+    s = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]", " ", s.lower())).strip()
+    return re.sub(r"\blarge language models\b", "llms", s)
 
 
 def titles_match(a: str, b: str) -> bool:
     na, nb = _norm(a), _norm(b)
-    return na == nb or difflib.SequenceMatcher(None, na, nb).ratio() >= 0.92
+    if na == nb:
+        return True
+    # Spelling-level differences only: same word count and very similar characters.
+    if len(na.split()) == len(nb.split()) and difflib.SequenceMatcher(None, na, nb).ratio() >= 0.92:
+        return True
+    # "Towards X: A Survey of Y" matches seed "A Survey of Y" (the seed is the whole subtitle).
+    return any(":" in t and _norm(t.split(":", 1)[1]) == _norm(o) for t, o in ((a, b), (b, a)))
 
 
 def _parse(xml_text: str) -> list[dict]:
@@ -173,11 +182,20 @@ def topup_search(phrase: str, n: int = 10) -> list[dict]:
               "max_results": n, "sortBy": "relevance"})
     if x is not None:
         return _parse(x)
-    return _html_search({"advanced": "", "terms-0-operator": "AND", "terms-0-term": phrase,
+    # arxiv.org's search UI only sorts by date, so rank 50 candidates by embedding similarity
+    # of title+abstract to the phrase (bge-small, the same model as the index).
+    hits = _html_search({"advanced": "", "terms-0-operator": "AND", "terms-0-term": phrase,
                          "terms-0-field": "all", "classification-include_cross_list": "include",
                          "date-filter_by": "date_range", "date-from_date": "2024-01-01",
                          "date-to_date": "2026-12-31", "date-date_type": "submitted_date",
-                         "abstracts": "hide", "size": 25, "order": ""}, advanced=True)[:n]
+                         "abstracts": "show", "size": 50, "order": ""}, advanced=True)
+    if not hits:
+        return []
+    from tarag.store import embed_passages, embed_query
+    q = embed_query(phrase)
+    docs = embed_passages([f"{h['title']}\n{h.get('abstract', '')}" for h in hits])
+    scored = sorted(zip(hits, docs), key=lambda hd: -sum(a * b for a, b in zip(q, hd[1])))
+    return [h for h, _ in scored][:n]
 
 
 def download_pdf(arxiv_id: str, dest) -> bool:
@@ -196,6 +214,10 @@ def download_pdf(arxiv_id: str, dest) -> bool:
 
 
 def main() -> None:
+    global _api_ok
+    import os
+    if os.environ.get("ARXIV_HTML_ONLY"):
+        _api_ok = False  # skip straight to the arxiv.org pages when the API is known to be down
     raw = path("raw_pdfs")
     raw.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
