@@ -1,0 +1,9 @@
+You are helping build a test set for a question-answering system over research papers on LLM reliability (RAG methods, hallucination, retrieval and agentic RAG, evaluation and faithfulness).
+Below is one passage from a paper in the collection. Write ONE plausible, on-topic question that sounds like it could be answered by this paper, but that the passage and paper almost certainly do NOT answer. For example, ask about an experiment, dataset, number, or setting the paper does not cover. It must not be a trick question or a false premise about a famous fact.
+
+Paper: {title}
+Passage [{chunk_id}]:
+{text}
+
+Return ONLY a JSON object, with no other text:
+{{"question": "..."}}

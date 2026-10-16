@@ -1,0 +1,10 @@
+A question was answered, but some claims in the answer could not be backed by the retrieved research-paper passages.
+Write one short, specific search query for each unsupported claim below, phrased so it would retrieve a passage that confirms or refutes it.
+If no claims are listed, write {n_default} search queries that break the original question into simpler parts.
+
+Original question: {question}
+
+Unsupported claims:
+{claims}
+
+Return ONLY a JSON object, with no other text: {{"subquestions": ["...", "..."]}}

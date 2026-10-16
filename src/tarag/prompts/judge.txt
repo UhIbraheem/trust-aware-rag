@@ -1,0 +1,25 @@
+You are grading an answer from a question-answering system over research papers. Be strict and judge only from the evidence given, not from your own knowledge.
+
+Question: {question}
+
+Gold (reference) answer: {gold_answer}
+
+Gold source passage(s):
+{gold_context}
+
+Passages the system retrieved:
+{retrieved_context}
+
+System's final answer:
+{answer}
+
+Cited sentences (each sentence of the answer with the chunk_ids it cites):
+{cited_sentences}
+
+Do three things:
+1. correctness: compare the answer with the gold answer. "correct" if it states the gold answer's key facts with no contradiction, "partial" if it gets some key facts but misses or garbles others, "wrong" otherwise.
+2. claims: split the system's final answer into atomic claims (ignore citation markers). For each, "supported" is true only if the gold source passages or the retrieved passages back it.
+3. citations: for each (sentence, chunk_id) pair listed under "Cited sentences", "supports" is true only if that chunk actually says what the sentence claims.
+
+Return ONLY a JSON object, with no other text:
+{{"correctness": "correct|partial|wrong", "claims": [{{"claim": "...", "supported": true}}], "citations": [{{"sentence_id": 1, "chunk_id": "...", "supports": true}}]}}

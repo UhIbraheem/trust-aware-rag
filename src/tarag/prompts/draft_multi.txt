@@ -1,0 +1,14 @@
+You are helping build a test set for a question-answering system over research papers on LLM reliability.
+Below are two passages from two DIFFERENT papers. Write ONE question whose answer needs information from BOTH passages (for example a comparison, or how one paper's idea relates to the other's). Mention both papers or methods by name.
+
+Paper A: {title_a} | Section: {section_a}
+Passage A [{chunk_id_a}]:
+{text_a}
+
+Paper B: {title_b} | Section: {section_b}
+Passage B [{chunk_id_b}]:
+{text_b}
+
+Return ONLY a JSON object, with no other text:
+{{"question": "...", "gold_answer": "a two- or three-sentence answer that uses both passages"}}
+If the passages share nothing that would make a sensible combined question, return {{"question": null, "gold_answer": null}}.

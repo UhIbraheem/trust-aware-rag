@@ -1,0 +1,35 @@
+# Trust-Aware Adaptive RAG: all tunable settings live here.
+models:
+  generator: claude-haiku-5-5      # also used as the verifier
+  verifier: claude-haiku-5-5
+  judge: gpt-4o-mini               # used only if OPENAI_API_KEY is set; otherwise falls back to generator
+  temperature: 0
+  max_tokens: 1024
+
+budget:
+  max_usd: 10.0                    # hard cap across all runs (tracked in logs/spend.json)
+
+embedding:
+  model: BAAI/bge-small-en-v1.5
+
+chunking:
+  chunk_tokens: 500
+  overlap_tokens: 80
+
+retrieval:
+  top_k: 5
+  subq_top_k: 5
+
+trust_aware:
+  t_answer: 0.8                    # tune on dev split only; freeze Nov 8
+  max_extra_rounds: 2
+
+paths:
+  raw_pdfs: data/raw_pdfs
+  markdown: data/markdown
+  manifest: data/corpus_manifest.csv
+  index: data/index
+  index_conflict: data/index_conflict
+  qa_dir: data/qa
+  results: results
+  logs: logs

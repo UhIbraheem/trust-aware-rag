@@ -1,0 +1,3 @@
+Answer the question below about research on large language models and retrieval-augmented generation.
+Answer in a short paragraph. If you do not know the answer, reply exactly: "I don't know."
+Question: {question}

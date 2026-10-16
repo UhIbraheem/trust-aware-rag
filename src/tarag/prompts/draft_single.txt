@@ -1,0 +1,11 @@
+You are helping build a test set for a question-answering system over research papers on LLM reliability.
+Below is one passage from a paper. Write ONE question that can be answered from this passage alone, about a specific detail (a number, method name, design choice, dataset, or finding). Avoid generic questions that anyone could answer without the paper. Mention the paper or method by name so the question is unambiguous.
+
+Paper: {title}
+Section: {section}
+Passage [{chunk_id}]:
+{text}
+
+Return ONLY a JSON object, with no other text:
+{{"question": "...", "gold_answer": "a one- or two-sentence answer taken from the passage"}}
+If the passage has no usable fact (for example it is a table fragment or acknowledgements), return {{"question": null, "gold_answer": null}}.

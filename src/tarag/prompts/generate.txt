@@ -1,0 +1,5 @@
+Answer the question using ONLY the context passages below.
+After every sentence, cite the passage(s) it came from as [chunk_id].
+If the context does not contain the answer, reply exactly: "I don't know based on the provided papers."
+Question: {question}
+Context: {context}

@@ -1,0 +1,8 @@
+Do the passages below contain enough information to answer the question? Judge only from the passages.
+
+Question: {question}
+
+Passages:
+{context}
+
+Return ONLY a JSON object, with no other text: {{"answerable": true or false, "reason": "one sentence"}}

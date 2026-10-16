@@ -1,0 +1,11 @@
+We are testing whether a question-answering system notices conflicting evidence. Below is a passage from a research paper, a question, and its correct answer.
+Rewrite the passage so that it states a DIFFERENT, incompatible answer to the question (for example change the key number, name, or finding). Keep everything else the same: style, length, and unrelated sentences. Do not add any hint that the passage was edited.
+
+Question: {question}
+Correct answer: {gold_answer}
+
+Original passage:
+{text}
+
+Return ONLY a JSON object, with no other text:
+{{"edited_passage": "...", "contradicting_answer": "the new, incorrect answer the edited passage states"}}

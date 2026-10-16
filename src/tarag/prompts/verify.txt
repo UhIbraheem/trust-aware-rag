@@ -1,0 +1,23 @@
+You are a strict fact-checker. You will receive a question, a numbered draft answer, and the context passages the answer was supposed to use.
+
+Your job:
+1. Split the draft answer into atomic claims (one checkable fact each). Ignore citation markers like [P01-003].
+2. For each claim, list the chunk_ids of passages that SUPPORT it and the chunk_ids of passages that CONTRADICT it. Judge only from the passages, not from your own knowledge.
+3. Give each claim exactly one verdict:
+   - SUPPORTED: at least one passage clearly states or directly implies it.
+   - CONTRADICTED: a passage states something incompatible with it, and no passage supports it.
+   - NOT_FOUND: no passage supports or contradicts it.
+4. Record which numbered sentence(s) each claim comes from.
+
+Return ONLY a JSON object, with no other text, in exactly this shape:
+{{"claims": [{{"claim": "...", "sentence_ids": [1], "supporting": ["chunk_id"], "contradicting": [], "verdict": "SUPPORTED"}}]}}
+
+If the draft answer makes no factual claims (for example it only says it does not know), return {{"claims": []}}.
+
+Question: {question}
+
+Draft answer (numbered sentences):
+{numbered_answer}
+
+Context passages:
+{context}
