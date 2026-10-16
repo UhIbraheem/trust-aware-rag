@@ -5,9 +5,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-_REF_HEADING = re.compile(
-    r"^\s*(#{1,6}\s*|\*\*\s*)?(\d+(\.\d+)*\.?\s*)?(references|bibliography|reference list)\s*(\*\*)?\s*$",
-    re.IGNORECASE)
+_REF_HEADING = re.compile(r"^(\d+(\.\d+)*\.?\s*)?(references|bibliography|reference list)$", re.IGNORECASE)
 _HEADING = re.compile(r"^\s*#{1,6}\s+(.+?)\s*#*\s*$")
 _BOLD_HEADING = re.compile(r"^\s*\*\*(\d+(\.\d+)*\.?\s+[A-Z][^*]{1,80})\*\*\s*$")
 MIN_SECTION_TOKENS = 40
@@ -43,7 +41,7 @@ def strip_references(md: str) -> str:
     lines = md.splitlines()
     idx = None
     for i, line in enumerate(lines):
-        if _REF_HEADING.match(line):
+        if _REF_HEADING.match(re.sub(r"[#*_`]", "", line).strip()):
             idx = i
     if idx is None or idx < len(lines) * 0.3:  # a match in the first 30% is almost surely not the bibliography
         return md

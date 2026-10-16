@@ -113,6 +113,7 @@ def _one(q: dict, system: str, t_answer: float | None) -> dict:
     rec = {"id": q["id"], "type": q["type"], "split": q["split"], "system": system, "index": index,
            "t_answer": t_answer if system == "trust_aware" else None,
            "question": q["question"], "gold_answer": q["gold_answer"], **r.to_dict(), **j}
+    rec["judge_model"] = judge_model()[0]
     rec.pop("contexts")
     rec["context_ids"] = [h["chunk_id"] for h in r.to_dict()["contexts"]]
     print(f"  {q['id']:>5} {system:<12} {r.decision:<14} {str(j.get('correctness')):<10} "

@@ -1,4 +1,4 @@
-.PHONY: setup papers ingest demo eval sweep test questions conflicts
+.PHONY: setup papers ingest demo eval sweep test questions conflicts status
 
 setup:
 	uv sync
@@ -28,3 +28,6 @@ sweep:
 
 test:
 	uv run pytest -q
+
+status:
+	uv run python -m tarag.status

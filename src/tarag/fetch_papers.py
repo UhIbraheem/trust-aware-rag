@@ -121,7 +121,8 @@ def _html_search(params: dict, advanced: bool = False) -> list[dict]:
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"[^a-z0-9 ]", "", re.sub(r"\s+", " ", s.lower())).strip()
+    """Lowercase, punctuation -> space, collapse whitespace ("Self-aware" -> "self aware")."""
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]", " ", s.lower())).strip()
 
 
 def titles_match(a: str, b: str) -> bool:
@@ -182,6 +183,11 @@ def topup_search(phrase: str, n: int = 10) -> list[dict]:
 def download_pdf(arxiv_id: str, dest) -> bool:
     if dest.exists() and dest.stat().st_size > 10_000:
         return True
+    # Reuse a copy from an earlier run that was saved under a different paper id.
+    for old in dest.parent.glob(f"P*_{arxiv_id.replace('/', '_')}.pdf"):
+        if old.stat().st_size > 10_000:
+            old.rename(dest)
+            return True
     r = _get(f"https://arxiv.org/pdf/{arxiv_id}")
     if not r.content.startswith(b"%PDF"):
         return False

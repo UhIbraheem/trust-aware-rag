@@ -58,3 +58,8 @@ def test_chunk_paper_ids_and_metadata():
     assert all(c.n_tokens <= 500 for c in chunks)
     assert not any("Some reference" in c.text for c in chunks)
     assert {c.section for c in chunks} >= {"1 Introduction", "2 Method"}
+
+
+def test_strip_references_bold_heading():
+    md = ("## Intro\n" + BODY + "\n") * 3 + "## **References** \n[1] A reference.\n"
+    assert "A reference" not in strip_references(md)
