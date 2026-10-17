@@ -16,7 +16,7 @@
 - [x] Full eval generation: 35 questions × 4 systems (138/140 runs OK) → `results/20261017-124131/`
 - [x] Sweep generation: 19 dev questions × 5 thresholds (95/95 OK) → `results/20261017-124603-sweep/`
 - [x] Eval has a judge preflight, `--no-judge`, and `--rejudge <dir>`
-- [x] Streamlit demo boots; 37 pytest tests pass
+- [x] Streamlit demo boots; 38 pytest tests pass
 - Spend so far: **$2.05** of the $10 cap
 
 ### Blocked
@@ -25,7 +25,7 @@
 ### Next (once billing is on; ~150 judge calls, no re-generation)
 1. `make regrade` (re-scores the main run and the sweep, then writes `docs/MIDTERM_STATUS.md`)
 2. Take demo screenshots into `docs/screenshots/`, then `make status` again
-4. Copy `docs/MIDTERM_STATUS.md`, `results/latest/SUMMARY.md`, screenshots to Drive "2 Build Status" (ask Ibraheem first)
+3. Copy `docs/MIDTERM_STATUS.md`, `results/latest/SUMMARY.md`, screenshots to Drive "2 Build Status" (ask Ibraheem first)
 
 ### Issues / findings so far (real, not tuned away)
 - Planted conflicts: the edited passage reaches the top-5 for only 3 of 5 questions, and the original + edited passage are both retrieved for only 2. In the one checked by hand (K002, test split), the verifier saw both but did not mark the contradiction. The verifier prompt was not changed, to avoid tuning on test questions.
