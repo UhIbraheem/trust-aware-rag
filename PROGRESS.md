@@ -19,13 +19,18 @@
 - [x] Streamlit demo boots; 38 pytest tests pass
 - Spend so far: **$2.05** of the $10 cap
 
-### Blocked
-- [ ] **Judge quota.** The judge is now Gemini (`gemini/gemini-3.8-flash`, DECISIONS #25), but the key's project is on the Gemini API **free tier: 20 requests/day/model**. 9 answers are judged; 56 in the main run + the whole sweep are not. **Fix: enable billing** for the key's project in Google AI Studio (est. $1–2 for this eval), then `make regrade`. Don't quote numbers from `results/latest/` until then.
+### Results (preliminary; 35 LLM-drafted, unchecked questions; judge gemini/gemini-3.8-flash)
+- All 140 main-run answers and 95 sweep answers judged (0 judge errors, 0 run errors) → `results/latest/`
+- Trust-Aware vs. Conventional RAG: unsupported claims 10% vs. 7% (H1 not supported yet), coverage 80% vs. 68%,
+  abstention recall 90% vs. 90%, conflicts flagged 40% vs. 0%, cost 4.3x ($0.0114 vs. $0.0027/question)
+- T_answer sweep: 5 thresholds collapse to 2 outcomes on 14 answerable dev questions; too small to tune
+- `docs/MIDTERM_STATUS.md` generated from these files
+- Spend: Claude ~$3.1 of the $10 cap (+ Gemini judge billed separately on Google, ~$0.3)
 
-### Next (once billing is on; ~150 judge calls, no re-generation)
-1. `make regrade` (re-scores the main run and the sweep, then writes `docs/MIDTERM_STATUS.md`)
-2. Take demo screenshots into `docs/screenshots/`, then `make status` again
-3. Copy `docs/MIDTERM_STATUS.md`, `results/latest/SUMMARY.md`, screenshots to Drive "2 Build Status" (ask Ibraheem first)
+### Next
+1. Ibraheem takes demo screenshots into `docs/screenshots/` → `make status`
+2. Copy `docs/MIDTERM_STATUS.md`, `results/latest/SUMMARY.md`, screenshots to Drive "2 Build Status" (after Ibraheem OKs)
+3. P2: ingest the team's 40 papers, re-draft ~100 questions, human review, then the real 30 dev / 70 test eval
 
 ### Issues / findings so far (real, not tuned away)
 - Planted conflicts: the edited passage reaches the top-5 for only 3 of 5 questions, and the original + edited passage are both retrieved for only 2. In the one checked by hand (K002, test split), the verifier saw both but did not mark the contradiction. The verifier prompt was not changed, to avoid tuning on test questions.

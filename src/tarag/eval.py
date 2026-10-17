@@ -271,13 +271,15 @@ def chart_cost(m: pd.DataFrame, out) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.6), dpi=200)
     _style(ax, fig)
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
-    for row in m.itertuples():
+    for i, row in enumerate(m.itertuples()):
         if np.isnan(row.unsupported_claim_rate):
             continue
         ax.scatter(row.usd_per_question * 100, row.unsupported_claim_rate, s=90, color=SERIES[row.system],
                    edgecolor=SURFACE, linewidth=2, zorder=3, label=row.label)
+        # Alternate labels above/below so neighbouring systems don't collide.
+        dy = 10 if i % 2 == 0 else -16
         ax.annotate(row.label, (row.usd_per_question * 100, row.unsupported_claim_rate),
-                    textcoords="offset points", xytext=(8, 6), fontsize=8.5, color=INK)
+                    textcoords="offset points", xytext=(6, dy), fontsize=8.5, color=INK)
     ax.set_xlabel("Cost per question (US cents)", color=INK2, fontsize=9)
     ax.set_ylabel("Unsupported-claim rate", color=INK2, fontsize=9)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
@@ -301,9 +303,16 @@ def chart_sweep(sw: pd.DataFrame, out) -> None:
     ax.plot(sw.coverage, sw.selective_accuracy, color=SERIES["trust_aware"], linewidth=2, zorder=2)
     ax.scatter(sw.coverage, sw.selective_accuracy, s=70, color=SERIES["trust_aware"], edgecolor=SURFACE,
                linewidth=2, zorder=3)
+    # Thresholds that land on the same point share one label (e.g. "T=0.8–1.0").
+    groups: dict[tuple, list[float]] = {}
     for row in sw.itertuples():
-        ax.annotate(f"T={row.t_answer:.1f}", (row.coverage, row.selective_accuracy), textcoords="offset points",
-                    xytext=(6, 6), fontsize=8.5, color=INK)
+        groups.setdefault((round(row.coverage, 4), round(row.selective_accuracy, 4)), []).append(row.t_answer)
+    max_cov = max(cov for cov, _ in groups)
+    for (cov, acc), ts in groups.items():
+        label = f"T={ts[0]:.1f}" if len(ts) == 1 else f"T={min(ts):.1f}–{max(ts):.1f}"
+        right = cov == max_cov  # rightmost point labels below-right, others above-left, so labels never touch
+        ax.annotate(label, (cov, acc), textcoords="offset points", xytext=(8, -16) if right else (-10, 10),
+                    fontsize=8.5, color=INK, ha="left" if right else "right")
     ax.set_xlabel("Coverage (share of answerable dev questions answered)", color=INK2, fontsize=9)
     ax.set_ylabel("Accuracy on answered questions", color=INK2, fontsize=9)
     for axis in (ax.xaxis, ax.yaxis):
@@ -323,6 +332,12 @@ def _pct(v) -> str:
 
 def write_summary(out, m: pd.DataFrame, bt: pd.DataFrame, df: pd.DataFrame, qa_path: str, split: str) -> None:
     model, indep = judge_model()
+    from pathlib import Path
+    from tarag.config import ROOT
+    try:
+        qa_path = str(Path(qa_path).resolve().relative_to(ROOT))
+    except ValueError:
+        pass
     st = stats("main")
     counts = df.drop_duplicates("id").type.value_counts().to_dict()
     lines = [
@@ -462,7 +477,7 @@ def summarize_sweep(out, recs: list[dict]) -> pd.DataFrame:
     return sw
 
 
-def rejudge(run_dir, qa_path: str, workers: int) -> None:
+def rejudge(run_dir, qa_path: str, workers: int, only_missing: bool = False) -> None:
     """Re-score saved answers with the judge. Only runs that errored last time are re-generated."""
     from types import SimpleNamespace
     sweep = (run_dir / "sweep_per_question.jsonl").exists()
@@ -476,6 +491,8 @@ def rejudge(run_dir, qa_path: str, workers: int) -> None:
         if rec["decision"] == "ERROR":  # transient failure last time: re-run just this one
             print(f"  {rec['id']:>5} {rec['system']:<12} re-running (was ERROR: {str(rec.get('error'))[:60]})")
             return _one(qa[rec["id"]], rec["system"], rec.get("t_answer"))
+        if only_missing and not rec.get("judge_error"):
+            return rec
         ctx = [h.as_dict() for h in get_chunks(rec.get("context_ids", []), index=rec.get("index", "main"))]
         r = SimpleNamespace(decision=rec["decision"], answer=rec["answer"], contexts=ctx)
         j = judge(qa[rec["id"]], r)
@@ -505,6 +522,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None, help="only the first N questions (smoke test)")
     ap.add_argument("--no-judge", action="store_true", help="generate answers only; score later with --rejudge")
     ap.add_argument("--rejudge", default=None, help="results folder to re-score without re-running systems")
+    ap.add_argument("--only-missing", action="store_true", help="with --rejudge: only rows whose judging failed")
     a = ap.parse_args()
 
     warn_judge()
@@ -514,7 +532,7 @@ def main() -> None:
         preflight_judge()
     if a.rejudge:
         from pathlib import Path
-        rejudge(Path(a.rejudge).resolve(), a.qa, a.workers)
+        rejudge(Path(a.rejudge).resolve(), a.qa, a.workers, a.only_missing)
         return
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     if a.sweep:

@@ -124,6 +124,25 @@ def main() -> None:
             L.append(f"| {LABELS.get(r['system'], r['system'])} | {p(r['accuracy'])} | {p(r['unsupported_claim_rate'])} | "
                      f"{p(r['citation_precision'])} | {p(r['abstention_recall'])} | {p(r['coverage'])} | "
                      f"${float(r['usd_per_question']):.4f} | {float(r['latency_p50_s']):.1f}s |")
+        by = {r["system"]: r for r in summary}
+        if "rag" in by and "trust_aware" in by:
+            f = lambda sname, k: float(by[sname][k])
+            L += ["", "**What the first numbers say** (computed from the table; small, unchecked question set):", ""]
+            ur, ut = f("rag", "unsupported_claim_rate"), f("trust_aware", "unsupported_claim_rate")
+            L.append(f"- Unsupported claims (H1): Trust-Aware {ut:.0%} vs. Conventional RAG {ur:.0%}, "
+                     + ("lower, as hypothesised." if ut < ur else "not lower yet. This is an open question for the full evaluation."))
+            L.append(f"- Coverage: Trust-Aware answered {f('trust_aware', 'coverage'):.0%} of answerable questions vs. "
+                     f"{f('rag', 'coverage'):.0%}, while abstaining on {f('trust_aware', 'abstention_recall'):.0%} of "
+                     f"unanswerable ones (vs. {f('rag', 'abstention_recall'):.0%}).")
+            L.append(f"- Conflicts: Trust-Aware flagged {f('trust_aware', 'conflict_flag_rate'):.0%} of planted conflicts; "
+                     "the other systems can't flag by design.")
+            L.append(f"- Cost (H3): ${f('trust_aware', 'usd_per_question'):.4f} vs. ${f('rag', 'usd_per_question'):.4f} per "
+                     f"question ({f('trust_aware', 'usd_per_question') / f('rag', 'usd_per_question'):.1f}x), median "
+                     f"{f('trust_aware', 'latency_p50_s'):.1f}s vs. {f('rag', 'latency_p50_s'):.1f}s.")
+        if sweep:
+            pts = {(round(float(r["coverage"]), 3), round(float(r["selective_accuracy"]), 3)) for r in sweep}
+            L.append(f"- T_answer sweep (dev): the 5 thresholds give only {len(pts)} distinct outcome(s), so the "
+                     "dev set is too small to tune T_answer yet; keep 0.8 until the 30-question dev set exists.")
         L += ["", "Charts: `results/latest/metrics_by_system.png`, `results/latest/cost_vs_unsupported.png`"
               + (", `results/latest/sweep_accuracy_vs_coverage.png`" if sweep else ""), ""]
     else:
@@ -136,6 +155,8 @@ def main() -> None:
           "- Appendices after the References section are dropped by the References stripper.",
           "- The verifier is the same model as the generator, so it can share the generator's blind spots (to be measured in the E7 error analysis).",
           "- The arXiv API rate-limited us on build day; the fetcher falls back to arxiv.org pages.",
+          "- Planted conflicts: the edited passage is often not retrieved alongside the original, and the verifier can miss a contradiction even when both are in context.",
+          "- The judge is Gemini (different family from the Claude generator) but has not yet been checked against human labels (planned: 30 hand-labelled answers).",
           "", "## Next steps", "",
           "- Ingest the team's 40-paper corpus (frozen Oct 17) and re-draft ~100 questions.",
           "- Human review of every question (keep / fix / reject), then 30 dev / 70 test.",
