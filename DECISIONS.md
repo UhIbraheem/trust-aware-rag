@@ -4,7 +4,7 @@ Places where `context/shared/04_build_spec.md` was ambiguous or silent, and the 
 
 | # | Topic | Decision | Why |
 |---|---|---|---|
-| 1 | Generator / verifier model | `claude-haiku-5-5` (the current Haiku in litellm's price table), temperature 0 | Spec says "Claude Haiku"; this is the current one and litellm prices it, so cost tracking works out of the box |
+| 1 | Generator / verifier model | `claude-haiku-4-5` at temperature 0 ($1 / $5 per M tokens) | The spec fixes temperature 0 for reproducibility. The newer `claude-haiku-5-5` ($0.10 / $0.50) rejects any non-default temperature and thinks by default, so it can't meet that. To switch: set `generator`/`verifier` to `claude-haiku-5-5` and `temperature: null` in `config.yaml` (runs become non-deterministic) |
 | 2 | Chunk ids | `P07-012` = paper P07, chunk 12. Papers are numbered `P01…` in manifest order; teammates' added PDFs get the next number. Planted conflict passages are `X01-000…` | Short ids are easy for the LLM to cite and for people to read on slides |
 | 3 | Embedding text | Each chunk is embedded as `"<title> \| <section>\n<text>"`; queries use bge's recommended query instruction | Small, standard retrieval boost for bge-small |
 | 4 | References stripping | Cut from the **last** "References"/"Bibliography" heading if it is past 30% of the document. Appendices after the references are dropped too | Simplest rule that doesn't cut on a table-of-contents mention |

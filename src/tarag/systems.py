@@ -191,11 +191,14 @@ def run_trust_aware(question: str, index: str = "main", t_answer: float | None =
                   f"{', '.join(papers) or 'none'} | rounds: {rounds_used + 1}")
         return run.finish(answer=final, decision=ANSWER, trust_report=report, **common)
     missing = [x.claim for x in claims if x.verdict != "SUPPORTED"]
+    searched = list(dict.fromkeys(q for st in run.trace if st["step"] == "subquestions" for q in st["subquestions"]))
     answer = "The papers I have don't support an answer."
     if missing:
-        answer += " Missing support for: " + "; ".join(missing[:5])
+        answer += " Missing support for: " + "; ".join(missing[:5]) + "."
     else:
-        answer += " The retrieved passages did not address the question."
+        answer += " None of the retrieved passages addressed the question."
+    if searched:
+        answer += " Also searched for: " + "; ".join(searched[:6]) + "."
     return run.finish(answer=answer, decision=ABSTAIN,
                       trust_report=f"Abstained after {rounds_used + 1} rounds; best support {sup:.0%}",
                       **common)

@@ -33,15 +33,19 @@ class Verification(BaseModel):
 
 
 def is_idk(text: str) -> bool:
-    return bool(_IDK_PAT.search(text or "")) and len(text) < 400
+    """True if the reply declines to answer: it contains the spec's exact refusal sentence anywhere
+    (the generator sometimes adds commentary after it), or is a short generic "I don't know"."""
+    t = (text or "").lower().replace("’", "'")
+    if "i don't know based on the provided papers" in t:
+        return True
+    return bool(_IDK_PAT.search(t)) and len(t) < 400
 
 
-def split_sentences(text: str) -> list[str]:
-    """Split an answer into sentences; a trailing citation like '[P01-002]' stays with its sentence."""
-    text = re.sub(r"\s+", " ", (text or "").strip())
-    if not text:
-        return []
-    parts = re.split(r"(?<=[.!?])(?:\s*(\[[^\]]+\]))?\s+(?=[A-Z0-9\"(])", text)
+_HEADING_LINE = re.compile(r"^\s*#{1,6}\s+\S")
+
+
+def _split_line(line: str) -> list[str]:
+    parts = re.split(r"(?<=[.!?])(?:\s*(\[[^\]]+\]))?\s+(?=[A-Z0-9\"(])", line)
     # re.split with a group interleaves captured citations; glue them back on.
     out, i = [], 0
     while i < len(parts):
@@ -52,6 +56,22 @@ def split_sentences(text: str) -> list[str]:
             out.append(s.strip())
         i += 2
     return out
+
+
+def segments(text: str) -> list[tuple[int, str]]:
+    """(line number, sentence) pairs. Markdown heading lines like '# Answer' carry no claims and are skipped;
+    list items and paragraphs keep their own lines so formatting survives sentence deletion."""
+    out = []
+    for ln, line in enumerate((text or "").strip().splitlines()):
+        if not line.strip() or _HEADING_LINE.match(line):
+            continue
+        out.extend((ln, s) for s in _split_line(re.sub(r"[ \t]+", " ", line.strip())))
+    return out
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split an answer into sentences; a trailing citation like '[P01-002]' stays with its sentence."""
+    return [s for _, s in segments(text)]
 
 
 def citations(sentence: str) -> list[str]:
@@ -94,7 +114,9 @@ def verify(question: str, answer: str, hits) -> tuple[Verification, list[llm.Cal
 
 def drop_sentences(answer: str, claims: list[Claim], drop_verdicts: set[str]) -> str:
     """Remove every sentence that carries at least one claim whose verdict is in drop_verdicts."""
-    sentences = split_sentences(answer)
     bad = {sid for c in claims if c.verdict in drop_verdicts for sid in c.sentence_ids}
-    kept = [s for i, s in enumerate(sentences, 1) if i not in bad]
-    return " ".join(kept)
+    lines: dict[int, list[str]] = {}
+    for i, (ln, s) in enumerate(segments(answer), 1):
+        if i not in bad:
+            lines.setdefault(ln, []).append(s)
+    return "\n".join(" ".join(v) for _, v in sorted(lines.items()))

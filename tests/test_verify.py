@@ -74,3 +74,17 @@ def test_sentence_split_keeps_citations_and_drop():
     assert verify.citations(s[0]) == ["P01-000"]
     claims = verify.parse_verification({"claims": [{"claim": "b", "sentence_ids": [2], "verdict": "NOT_FOUND"}]}).claims
     assert "Second" not in verify.drop_sentences(ans, claims, {"NOT_FOUND"})
+
+
+def test_markdown_lists_survive_and_headings_drop():
+    ans = "# Answer\n\nIntro fact [P01-000]:\n\n1. **First**: one thing [P01-000].\n2. **Second**: other thing [P02-004]."
+    s = verify.split_sentences(ans)
+    assert s[0].startswith("Intro fact") and len(s) == 3
+    claims = verify.parse_verification({"claims": [{"claim": "b", "sentence_ids": [3], "verdict": "NOT_FOUND"}]}).claims
+    out = verify.drop_sentences(ans, claims, {"NOT_FOUND"})
+    assert out.splitlines() == ["Intro fact [P01-000]:", "1. **First**: one thing [P01-000]."]
+
+
+def test_idk_with_commentary_is_still_idk():
+    assert verify.is_idk("I don't know based on the provided papers. " + "The passages discuss other things. " * 20)
+    assert not verify.is_idk("The method uses three bins [P01-000].")

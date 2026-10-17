@@ -75,12 +75,15 @@ def complete(text: str, *, model: str | None = None, purpose: str = "generate",
         raise BudgetExceeded(f"Spend cap reached: ${spent:.2f} >= ${cap:.2f} (config.yaml budget.max_usd)")
 
     t0 = time.time()
+    kwargs = {}
+    if c["models"].get("temperature") is not None:
+        kwargs["temperature"] = c["models"]["temperature"]
     resp = litellm.completion(
         model=model,
         messages=[{"role": "user", "content": text}],
-        temperature=c["models"]["temperature"],
         max_tokens=max_tokens or c["models"]["max_tokens"],
         num_retries=3,
+        **kwargs,
     )
     latency = time.time() - t0
     usage = resp.usage
