@@ -9,7 +9,7 @@ from tarag.config import cfg, path
 
 COLLECTION = "chunks"
 # bge models recommend this instruction on the query side only.
-_lock = threading.Lock()  # embedder + Chroma are shared across eval worker threads
+_lock = threading.RLock()  # embedder + Chroma clients are shared across eval worker threads
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
@@ -28,9 +28,14 @@ class Hit:
 
 
 @lru_cache
-def embedder():
+def _embedder():
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(cfg()["embedding"]["model"], device="cpu")
+
+
+def embedder():
+    with _lock:  # first-time construction is not thread-safe
+        return _embedder()
 
 
 def embed_passages(texts: list[str]) -> list[list[float]]:
@@ -46,8 +51,13 @@ def passage_text_for_embedding(title: str, section: str, text: str) -> str:
     return f"{title} | {section}\n{text}"
 
 
-@lru_cache
 def collection(index: str = "main"):
+    with _lock:  # Chroma's PersistentClient must not be constructed concurrently
+        return _collection(index)
+
+
+@lru_cache
+def _collection(index: str):
     import chromadb
     from chromadb.config import Settings
 
@@ -60,10 +70,10 @@ def collection(index: str = "main"):
 
 def retrieve(question: str, k: int | None = None, index: str = "main") -> list[Hit]:
     k = k or cfg()["retrieval"]["top_k"]
-    col = collection(index)
-    if col.count() == 0:
-        raise RuntimeError(f"The '{index}' index is empty. Run `make ingest` first.")
     with _lock:
+        col = collection(index)
+        if col.count() == 0:
+            raise RuntimeError(f"The '{index}' index is empty. Run `make ingest` first.")
         res = col.query(query_embeddings=[embed_query(question)], n_results=k,
                         include=["documents", "metadatas", "distances"])
     hits = []

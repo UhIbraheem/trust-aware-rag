@@ -57,6 +57,22 @@ def _cited_sentences(answer: str) -> tuple[str, int]:
     return "\n".join(lines) or "(no citations)", n
 
 
+JUDGE_ENABLED = True
+
+
+def preflight_judge() -> None:
+    """One tiny judge call so a bad key fails the run up front instead of producing all-n/a tables."""
+    model, _ = judge_model()
+    try:
+        llm.complete("Reply with the single word OK.", model=model, purpose="judge_preflight", max_tokens=5)
+    except llm.BudgetExceeded:
+        raise
+    except Exception as e:
+        raise SystemExit(f"\nJudge preflight failed for {model}: {e.__class__.__name__}: {str(e)[:300]}\n"
+                         "Fix the key in .env (OpenAI keys start with 'sk-'), or run with --no-judge and "
+                         "re-score later with --rejudge <results dir>.")
+
+
 def judge(q: dict, r) -> dict:
     """Score one Result. Abstentions are scored by rule; everything else by the judge LLM."""
     answerable = q["type"] in ANSWERABLE
@@ -66,6 +82,9 @@ def judge(q: dict, r) -> dict:
     if abstained or not r.answer.strip():
         out["correctness"] = ("abstained" if abstained else "wrong") if answerable else (
             "correct" if abstained else "wrong")
+        return out
+    if not JUDGE_ENABLED:
+        out["judge_error"] = "skipped (--no-judge)"
         return out
     gold = get_chunks(q.get("gold_chunk_ids", []))
     gold_ctx = "\n\n".join(f"[{h.chunk_id}] {h.text}" for h in gold) or "(none: question is not answerable from the corpus)"
@@ -117,7 +136,7 @@ def _one(q: dict, system: str, t_answer: float | None) -> dict:
     rec.pop("contexts")
     rec["context_ids"] = [h["chunk_id"] for h in r.to_dict()["contexts"]]
     print(f"  {q['id']:>5} {system:<12} {r.decision:<14} {str(j.get('correctness')):<10} "
-          f"${r.cost_usd:.4f} {r.latency_s:5.1f}s")
+          f"${r.cost_usd:.4f} {r.latency_s:5.1f}s" + (f"  !! {r.error}" if r.error else ""))
     return rec
 
 
@@ -300,6 +319,11 @@ def write_summary(out, m: pd.DataFrame, bt: pd.DataFrame, df: pd.DataFrame, qa_p
         "Use them to show the pipeline works, not as findings.",
         "",
     ]
+    n_jerr = int(df.judge_error.notna().sum()) if "judge_error" in df else 0
+    if n_jerr:
+        lines += [f"> **Warning: {n_jerr} answers were not scored by the judge** (see `judge_error` in "
+                  "per_question.jsonl). Accuracy, unsupported-claim rate, and citation precision are "
+                  "incomplete. Re-score with `python -m tarag.eval --rejudge <this results folder>`.", ""]
     if not indep:
         lines += ["> **Warning: the judge is the same model as the generator** (no OpenAI key was set), "
                   "so the system is partly grading itself. Re-run with GPT-4o-mini before quoting any number.", ""]
@@ -379,52 +403,7 @@ def _copy_latest(out) -> None:
             (latest / name).write_bytes(data)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--systems", default="all", help="comma list or 'all'")
-    ap.add_argument("--qa", default=str(path("qa_dir") / "draft.jsonl"))
-    ap.add_argument("--split", default="all", choices=["all", "dev", "test"])
-    ap.add_argument("--sweep", action="store_true", help="T_answer sweep on dev (trust_aware only)")
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=None, help="only the first N questions (smoke test)")
-    a = ap.parse_args()
-
-    warn_judge()
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    if a.sweep:
-        qs = load_qa(a.qa, "dev")[: a.limit]
-        out = path("results") / f"{stamp}-sweep"
-        out.mkdir(parents=True)
-        recs, rows = [], []
-        for t in SWEEP_T:
-            print(f"\n== T_answer = {t} ({len(qs)} dev questions) ==")
-            rs = run_all(qs, ["trust_aware"], a.workers, t_answer=t)
-            recs += rs
-            d = pd.DataFrame(rs)
-            mm = metrics(d).iloc[0].to_dict()
-            rows.append({"t_answer": t, **{k: mm[k] for k in ("accuracy", "selective_accuracy", "coverage",
-                                                                "unsupported_claim_rate", "abstention_recall",
-                                                                "usd_per_question")}})
-        with open(out / "sweep_per_question.jsonl", "w") as f:
-            for r in recs:
-                f.write(json.dumps(r, default=str) + "\n")
-        sw = pd.DataFrame(rows)
-        sw.to_csv(out / "sweep.csv", index=False)
-        chart_sweep(sw, out)
-        latest = path("results") / "latest"
-        latest.mkdir(parents=True, exist_ok=True)
-        for f in ("sweep.csv", "sweep_accuracy_vs_coverage.png"):
-            shutil.copy(out / f, latest / f)
-        print(sw.to_string(index=False))
-        print(f"\nWrote {out} (and copied sweep files to results/latest/)")
-        return
-
-    systems = SYSTEMS if a.systems == "all" else [s.strip() for s in a.systems.split(",")]
-    qs = load_qa(a.qa, a.split)[: a.limit]
-    print(f"Evaluating {len(qs)} questions x {len(systems)} systems")
-    recs = run_all(qs, systems, a.workers)
-    out = path("results") / stamp
-    out.mkdir(parents=True)
+def summarize_run(out, recs: list[dict], qa_path: str, split: str) -> pd.DataFrame:
     with open(out / "per_question.jsonl", "w") as f:
         for r in recs:
             f.write(json.dumps(r, default=str) + "\n")
@@ -435,10 +414,108 @@ def main() -> None:
     bt.to_csv(out / "by_type.csv", index=False)
     chart_metrics(m, out)
     chart_cost(m, out)
-    write_summary(out, m, bt, df, a.qa, a.split)
+    write_summary(out, m, bt, df, qa_path, split)
     _copy_latest(out)
     print("\n" + m.drop(columns=["label"]).to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     print(f"\nWrote {out} and results/latest/")
+    return m
+
+
+def summarize_sweep(out, recs: list[dict]) -> pd.DataFrame:
+    with open(out / "sweep_per_question.jsonl", "w") as f:
+        for r in recs:
+            f.write(json.dumps(r, default=str) + "\n")
+    rows = []
+    for t in sorted({r["t_answer"] for r in recs}):
+        mm = metrics(pd.DataFrame([r for r in recs if r["t_answer"] == t])).iloc[0].to_dict()
+        rows.append({"t_answer": t, **{k: mm[k] for k in ("accuracy", "selective_accuracy", "coverage",
+                                                            "unsupported_claim_rate", "abstention_recall",
+                                                            "usd_per_question")},
+                     "n_unjudged": sum(1 for r in recs if r["t_answer"] == t and r.get("judge_error"))})
+    sw = pd.DataFrame(rows)
+    sw.to_csv(out / "sweep.csv", index=False)
+    chart_sweep(sw, out)
+    latest = path("results") / "latest"
+    latest.mkdir(parents=True, exist_ok=True)
+    for f in ("sweep.csv", "sweep_accuracy_vs_coverage.png"):
+        shutil.copy(out / f, latest / f)
+    print(sw.to_string(index=False))
+    print(f"\nWrote {out} (and copied sweep files to results/latest/)")
+    return sw
+
+
+def rejudge(run_dir, qa_path: str, workers: int) -> None:
+    """Re-score saved answers with the judge, without re-running any system."""
+    from types import SimpleNamespace
+    sweep = (run_dir / "sweep_per_question.jsonl").exists()
+    src = run_dir / ("sweep_per_question.jsonl" if sweep else "per_question.jsonl")
+    recs = [json.loads(x) for x in src.read_text().splitlines() if x.strip()]
+    qa = {q["id"]: q for q in load_qa(qa_path, "all")}
+    keys = ("correctness", "n_claims", "n_unsupported", "n_citations", "n_citations_ok", "judge_cost_usd",
+            "judge_error")
+
+    def one(rec):
+        if rec["decision"] == "ERROR":
+            return rec
+        ctx = [h.as_dict() for h in get_chunks(rec.get("context_ids", []), index=rec.get("index", "main"))]
+        r = SimpleNamespace(decision=rec["decision"], answer=rec["answer"], contexts=ctx)
+        j = judge(qa[rec["id"]], r)
+        rec.update({k: j.get(k) for k in keys})
+        rec["judge_model"] = judge_model()[0]
+        print(f"  {rec['id']:>5} {rec['system']:<12} {rec['decision']:<14} {str(j.get('correctness')):<10}"
+              + (f"  !! {j['judge_error']}" if j.get("judge_error") else ""))
+        return rec
+
+    print(f"Re-judging {len(recs)} saved answers in {run_dir}")
+    with ThreadPoolExecutor(workers) as ex:
+        recs = list(ex.map(one, recs))
+    if sweep:
+        summarize_sweep(run_dir, recs)
+    else:
+        summarize_run(run_dir, recs, qa_path, "all")
+
+
+def main() -> None:
+    global JUDGE_ENABLED
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--systems", default="all", help="comma list or 'all'")
+    ap.add_argument("--qa", default=str(path("qa_dir") / "draft.jsonl"))
+    ap.add_argument("--split", default="all", choices=["all", "dev", "test"])
+    ap.add_argument("--sweep", action="store_true", help="T_answer sweep on dev (trust_aware only)")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--limit", type=int, default=None, help="only the first N questions (smoke test)")
+    ap.add_argument("--no-judge", action="store_true", help="generate answers only; score later with --rejudge")
+    ap.add_argument("--rejudge", default=None, help="results folder to re-score without re-running systems")
+    a = ap.parse_args()
+
+    warn_judge()
+    if a.no_judge:
+        JUDGE_ENABLED = False
+    else:
+        preflight_judge()
+    if a.rejudge:
+        from pathlib import Path
+        rejudge(Path(a.rejudge).resolve(), a.qa, a.workers)
+        return
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    if a.sweep:
+        qs = load_qa(a.qa, "dev")[: a.limit]
+        out = path("results") / f"{stamp}-sweep"
+        out.mkdir(parents=True)
+        recs = []
+        for t in SWEEP_T:
+            print(f"\n== T_answer = {t} ({len(qs)} dev questions) ==")
+            recs += run_all(qs, ["trust_aware"], a.workers, t_answer=t)
+        summarize_sweep(out, recs)
+        return
+
+    systems = SYSTEMS if a.systems == "all" else [s.strip() for s in a.systems.split(",")]
+    qs = load_qa(a.qa, a.split)[: a.limit]
+    print(f"Evaluating {len(qs)} questions x {len(systems)} systems")
+    recs = run_all(qs, systems, a.workers)
+    out = path("results") / stamp
+    out.mkdir(parents=True)
+    summarize_run(out, recs, a.qa, a.split)
     warn_judge()
 
 
