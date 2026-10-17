@@ -1,4 +1,4 @@
-.PHONY: setup papers ingest demo eval sweep test questions conflicts status
+.PHONY: setup papers ingest demo eval sweep test questions conflicts status regrade
 
 setup:
 	uv sync
@@ -30,4 +30,10 @@ test:
 	uv run pytest -q
 
 status:
+	uv run python -m tarag.status
+
+# Re-score the saved main run and sweep with the judge (no re-generation), then rebuild the status page.
+regrade:
+	uv run python -m tarag.eval --rejudge results/20261017-124131
+	uv run python -m tarag.eval --rejudge results/20261017-124603-sweep
 	uv run python -m tarag.status

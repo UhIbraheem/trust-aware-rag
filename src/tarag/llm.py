@@ -67,6 +67,8 @@ def complete(text: str, *, model: str | None = None, purpose: str = "generate",
     import litellm
 
     litellm.suppress_debug_info = True
+    import logging
+    logging.getLogger("LiteLLM").setLevel(logging.ERROR)  # e.g. Gemini 3 temperature deprecation notices
     c = cfg()
     model = model or c["models"]["generator"]
     cap = float(c["budget"]["max_usd"])
@@ -78,13 +80,22 @@ def complete(text: str, *, model: str | None = None, purpose: str = "generate",
     kwargs = {}
     if c["models"].get("temperature") is not None:
         kwargs["temperature"] = c["models"]["temperature"]
-    resp = litellm.completion(
-        model=model,
-        messages=[{"role": "user", "content": text}],
-        max_tokens=max_tokens or c["models"]["max_tokens"],
-        num_retries=3,
-        **kwargs,
-    )
+    for attempt in range(4):
+        try:
+            resp = litellm.completion(
+                model=model,
+                messages=[{"role": "user", "content": text}],
+                max_tokens=max_tokens or c["models"]["max_tokens"],
+                num_retries=3,
+                **kwargs,
+            )
+            break
+        except json.JSONDecodeError:
+            # An empty/garbled HTTP body under load surfaces as a bare JSONDecodeError from the
+            # provider client, which litellm's own retries don't cover. Nothing is billed; retry.
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
     latency = time.time() - t0
     usage = resp.usage
     try:

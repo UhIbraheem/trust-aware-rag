@@ -20,16 +20,15 @@
 - Spend so far: **$2.05** of the $10 cap
 
 ### Blocked
-- [ ] **`OPENAI_API_KEY` in `.env` is not an OpenAI key** (it starts with `AQ.`; OpenAI keys start with `sk-`). OpenAI returned "Incorrect API key provided" for all 64 judge calls, so accuracy / unsupported-claim rate / citation precision are **not scored yet**. Don't quote any numbers from `results/latest/` until this is fixed.
+- [ ] **Judge quota.** The judge is now Gemini (`gemini/gemini-3.8-flash`, DECISIONS #25), but the key's project is on the Gemini API **free tier: 20 requests/day/model**. 9 answers are judged; 56 in the main run + the whole sweep are not. **Fix: enable billing** for the key's project in Google AI Studio (est. $1–2 for this eval), then `make regrade`. Don't quote numbers from `results/latest/` until then.
 
-### Next (once the key is fixed; about $0.10 of judge calls, no re-generation)
-1. `uv run python -m tarag.eval --rejudge results/20261017-124131`
-2. `uv run python -m tarag.eval --rejudge results/20261017-124603-sweep`
-3. `make status` → `docs/MIDTERM_STATUS.md`; take demo screenshots into `docs/screenshots/`
+### Next (once billing is on; ~150 judge calls, no re-generation)
+1. `make regrade` (re-scores the main run and the sweep, then writes `docs/MIDTERM_STATUS.md`)
+2. Take demo screenshots into `docs/screenshots/`, then `make status` again
 4. Copy `docs/MIDTERM_STATUS.md`, `results/latest/SUMMARY.md`, screenshots to Drive "2 Build Status" (ask Ibraheem first)
 
 ### Issues / findings so far (real, not tuned away)
 - Planted conflicts: the edited passage reaches the top-5 for only 3 of 5 questions, and the original + edited passage are both retrieved for only 2. In the one checked by hand (K002, test split), the verifier saw both but did not mark the contradiction. The verifier prompt was not changed, to avoid tuning on test questions.
-- 2 of 140 eval runs failed with a provider-side `JSONDecodeError` (empty response body); they're counted in `n_errors` and excluded.
+- 2 of 140 eval runs hit a transient provider `JSONDecodeError`; `llm.complete` now retries it, and `--rejudge` re-ran both (0 errors now).
 - The arXiv export API rate-limited and then stopped answering; the fetcher falls back to arxiv.org pages and ranks top-ups by embedding similarity (DECISIONS #19–20).
 - Disk space is tight (~3 GB free). `uv cache clean` would free ~1.9 GB.

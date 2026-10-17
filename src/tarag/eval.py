@@ -30,20 +30,36 @@ ANSWERABLE = {"single", "multi", "conflict"}
 
 
 # ---------------------------------------------------------------- judge
+def _provider(model: str) -> str:
+    if model.startswith("gemini/"):
+        return "gemini"
+    if model.startswith(("gpt-", "openai/", "o1", "o3", "o4")):
+        return "openai"
+    if model.startswith(("claude", "anthropic/")):
+        return "anthropic"
+    return model.split("/", 1)[0]
+
+
+KEY_ENV = {"gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+
+
 def judge_model() -> tuple[str, bool]:
-    """Return (model, independent). Independent=False means the judge matches the generator."""
-    if has_key("OPENAI_API_KEY"):
-        return cfg()["models"]["judge"], True
-    return cfg()["models"]["generator"], False
+    """Return (model, independent). Independent=False means the judge is the generator's model family."""
+    judge, gen = cfg()["models"]["judge"], cfg()["models"]["generator"]
+    key = KEY_ENV.get(_provider(judge))
+    if key is None or has_key(key):
+        return judge, _provider(judge) != _provider(gen)
+    return gen, False
 
 
 def warn_judge() -> None:
     model, indep = judge_model()
     if not indep:
+        want = cfg()["models"]["judge"]
         bar = "!" * 78
-        print(f"\n{bar}\n!!  WARNING: OPENAI_API_KEY not set. The JUDGE is {model}, the SAME model\n"
-              f"!!  as the generator. Scores may be biased (the system grades itself).\n"
-              f"!!  Add OPENAI_API_KEY to .env to use GPT-4o-mini as an independent judge.\n{bar}\n",
+        print(f"\n{bar}\n!!  WARNING: the JUDGE is {model}, the same model family as the generator.\n"
+              f"!!  Scores may be biased (the system grades itself). To use {want} as an\n"
+              f"!!  independent judge, add {KEY_ENV.get(_provider(want), 'its API key')} to .env.\n{bar}\n",
               file=sys.stderr)
 
 
@@ -64,12 +80,12 @@ def preflight_judge() -> None:
     """One tiny judge call so a bad key fails the run up front instead of producing all-n/a tables."""
     model, _ = judge_model()
     try:
-        llm.complete("Reply with the single word OK.", model=model, purpose="judge_preflight", max_tokens=5)
+        llm.complete("Reply with the single word OK.", model=model, purpose="judge_preflight", max_tokens=256)
     except llm.BudgetExceeded:
         raise
     except Exception as e:
         raise SystemExit(f"\nJudge preflight failed for {model}: {e.__class__.__name__}: {str(e)[:300]}\n"
-                         "Fix the key in .env (OpenAI keys start with 'sk-'), or run with --no-judge and "
+                         f"Check {KEY_ENV.get(_provider(model), 'the API key')} in .env, or run with --no-judge and "
                          "re-score later with --rejudge <results dir>.")
 
 
@@ -97,7 +113,8 @@ def judge(q: dict, r) -> dict:
                       gold_context=gold_ctx, retrieved_context=retrieved, answer=r.answer,
                       cited_sentences=cited)
     try:
-        d, calls = llm.complete_json(text, model=model, purpose="judge", max_tokens=2048)
+        # Gemini 3 reasons before answering and those tokens count as output, so leave headroom.
+        d, calls = llm.complete_json(text, model=model, purpose="judge", max_tokens=8192)
     except llm.BudgetExceeded:
         raise
     except Exception as e:
@@ -325,8 +342,9 @@ def write_summary(out, m: pd.DataFrame, bt: pd.DataFrame, df: pd.DataFrame, qa_p
                   "per_question.jsonl). Accuracy, unsupported-claim rate, and citation precision are "
                   "incomplete. Re-score with `python -m tarag.eval --rejudge <this results folder>`.", ""]
     if not indep:
-        lines += ["> **Warning: the judge is the same model as the generator** (no OpenAI key was set), "
-                  "so the system is partly grading itself. Re-run with GPT-4o-mini before quoting any number.", ""]
+        lines += ["> **Warning: the judge is the same model family as the generator** (the judge's API key "
+                  "was not set), so the system is partly grading itself. Re-score with an independent judge "
+                  "before quoting any number.", ""]
     lines += [
         f"**Corpus:** {st.get('papers', 0)} papers, {st.get('chunks', 0)} chunks. "
         f"**Questions:** {len(df.drop_duplicates('id'))} "
@@ -445,7 +463,7 @@ def summarize_sweep(out, recs: list[dict]) -> pd.DataFrame:
 
 
 def rejudge(run_dir, qa_path: str, workers: int) -> None:
-    """Re-score saved answers with the judge, without re-running any system."""
+    """Re-score saved answers with the judge. Only runs that errored last time are re-generated."""
     from types import SimpleNamespace
     sweep = (run_dir / "sweep_per_question.jsonl").exists()
     src = run_dir / ("sweep_per_question.jsonl" if sweep else "per_question.jsonl")
@@ -455,8 +473,9 @@ def rejudge(run_dir, qa_path: str, workers: int) -> None:
             "judge_error")
 
     def one(rec):
-        if rec["decision"] == "ERROR":
-            return rec
+        if rec["decision"] == "ERROR":  # transient failure last time: re-run just this one
+            print(f"  {rec['id']:>5} {rec['system']:<12} re-running (was ERROR: {str(rec.get('error'))[:60]})")
+            return _one(qa[rec["id"]], rec["system"], rec.get("t_answer"))
         ctx = [h.as_dict() for h in get_chunks(rec.get("context_ids", []), index=rec.get("index", "main"))]
         r = SimpleNamespace(decision=rec["decision"], answer=rec["answer"], contexts=ctx)
         j = judge(qa[rec["id"]], r)

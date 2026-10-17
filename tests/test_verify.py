@@ -88,3 +88,28 @@ def test_markdown_lists_survive_and_headings_drop():
 def test_idk_with_commentary_is_still_idk():
     assert verify.is_idk("I don't know based on the provided papers. " + "The passages discuss other things. " * 20)
     assert not verify.is_idk("The method uses three bins [P01-000].")
+
+
+def test_complete_retries_transient_json_decode(monkeypatch):
+    import json as _json
+    import sys
+    import types
+
+    calls = {"n": 0}
+
+    class Resp:
+        usage = types.SimpleNamespace(prompt_tokens=1, completion_tokens=1)
+        choices = [types.SimpleNamespace(message=types.SimpleNamespace(content="ok"))]
+
+    def fake_completion(**kw):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise _json.JSONDecodeError("Expecting value", "", 0)
+        return Resp()
+
+    fake = types.SimpleNamespace(completion=fake_completion, completion_cost=lambda **kw: 0.0,
+                                 suppress_debug_info=False)
+    monkeypatch.setitem(sys.modules, "litellm", fake)
+    monkeypatch.setattr(llm, "_record", lambda call: None)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.complete("hi").text == "ok" and calls["n"] == 2

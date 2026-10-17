@@ -16,7 +16,7 @@ The design follows `../context/shared/04_build_spec.md`; choices the spec left o
 ## Setup in 5 steps
 
 1. Install [uv](https://docs.astral.sh/uv/) (`brew install uv`), then run `make setup` (creates `.venv` and `.env`).
-2. Put your `ANTHROPIC_API_KEY` in `.env`. Adding `OPENAI_API_KEY` is strongly recommended: it makes GPT-4o-mini the judge, so the system doesn't grade itself.
+2. Put your `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` in `.env`. The Gemini key makes a Gemini model the judge (`config.yaml` → `models.judge`), a different model family from the Claude generator, so the system doesn't grade itself. Without it the judge falls back to Claude with a loud warning.
 3. `make papers` downloads about 20 seed PDFs from arXiv into `data/raw_pdfs/` (3 s between calls).
 4. `make ingest` parses, chunks, and embeds them into `data/index/` (the first run downloads bge-small, about 130 MB).
 5. `make demo` opens the Streamlit demo; or ask from the terminal:

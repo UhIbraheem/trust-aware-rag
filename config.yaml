@@ -4,7 +4,10 @@ models:
   # the default temperature (set temperature: null to use it). See DECISIONS.md #1.
   generator: claude-haiku-4-5      # also used as the verifier
   verifier: claude-haiku-4-5
-  judge: gpt-4o-mini               # used only if OPENAI_API_KEY is set; otherwise falls back to generator
+  # Judge = a different model family than the generator, so the system doesn't grade itself.
+  # Needs the provider's key in .env (gemini/ -> GEMINI_API_KEY, gpt-/openai/ -> OPENAI_API_KEY);
+  # without it the judge falls back to the generator with a loud warning.
+  judge: gemini/gemini-3.8-flash
   temperature: 0                   # null = don't send a temperature (for models that reject it)
   max_tokens: 1024
 
