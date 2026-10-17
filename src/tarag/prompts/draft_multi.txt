@@ -9,6 +9,8 @@ Paper B: {title_b} | Section: {section_b}
 Passage B [{chunk_id_b}]:
 {text_b}
 
+Never mention passage ids such as [P01-003] or "Table P06-021" in the question; refer to papers and methods by name.
+
 Return ONLY a JSON object, with no other text:
 {{"question": "...", "gold_answer": "a two- or three-sentence answer that uses both passages"}}
 If the passages share nothing that would make a sensible combined question, return {{"question": null, "gold_answer": null}}.

@@ -5,5 +5,7 @@ Paper: {title}
 Passage [{chunk_id}]:
 {text}
 
+Never mention passage ids such as [P01-003] or "Table P06-021" in the question; refer to papers and methods by name.
+
 Return ONLY a JSON object, with no other text:
 {{"question": "..."}}

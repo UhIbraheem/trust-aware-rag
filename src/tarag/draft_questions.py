@@ -19,6 +19,7 @@ from tarag.store import Hit, collection, retrieve
 from tarag.verify import format_context
 
 MIX = {"single": 40, "multi": 20, "unanswerable": 30}
+_LEAKED_ID = re.compile(r"\b[PX]\d{2}-\d{3}\b")
 MIN_TOKENS = 150
 
 
@@ -82,7 +83,10 @@ def _unanswerable(h: Hit) -> dict | None:
 
 def _safe(fn, *args):
     try:
-        return fn(*args)
+        r = fn(*args)
+        if r and _LEAKED_ID.search(r["question"]):
+            return None  # the question names an internal chunk id; humans couldn't use it
+        return r
     except llm.BudgetExceeded:
         raise
     except Exception as e:
@@ -103,6 +107,15 @@ def draft(n: int, seed: int = 42, workers: int = 6) -> list[dict]:
 
     out: dict[str, list[dict]] = {t: [] for t in counts}
     pool = ThreadPoolExecutor(workers)
+    used: set[str] = set()
+
+    def pick(cands: list[Hit]) -> Hit:
+        """Random chunk not used by any earlier draft (so no duplicate questions)."""
+        free = [h for h in cands if h.chunk_id not in used] or cands
+        h = rng.choice(free)
+        used.add(h.chunk_id)
+        return h
+
     for qtype, need in counts.items():
         attempts = 0
         while len(out[qtype]) < need and attempts < 4:
@@ -112,13 +125,14 @@ def draft(n: int, seed: int = 42, workers: int = 6) -> list[dict]:
                 jobs = []
                 for _ in range(k):
                     pa, pb = rng.sample(sorted(by_paper), 2)
-                    jobs.append(pool.submit(_safe, _multi, rng.choice(by_paper[pa]), rng.choice(by_paper[pb])))
+                    jobs.append(pool.submit(_safe, _multi, pick(by_paper[pa]), pick(by_paper[pb])))
             else:
                 fn = _single if qtype == "single" else _unanswerable
-                jobs = [pool.submit(_safe, fn, rng.choice(chunks)) for _ in range(k)]
+                jobs = [pool.submit(_safe, fn, pick(chunks)) for _ in range(k)]
             for j in jobs:
                 r = j.result()
-                if r and len(out[qtype]) < need:
+                seen_q = {x["question"].strip().lower() for x in out[qtype]}
+                if r and len(out[qtype]) < need and r["question"].strip().lower() not in seen_q:
                     out[qtype].append(r)
             print(f"  {qtype}: {len(out[qtype])}/{need}")
     pool.shutdown()
