@@ -1,0 +1,5 @@
+system,label,n_questions,n_errors,accuracy,partial_rate,selective_accuracy,unsupported_claim_rate,citation_precision,abstention_precision,abstention_recall,coverage,conflict_flag_rate,false_conflict_rate,avg_tokens,usd_per_question,latency_p50_s,latency_p95_s,avg_rounds
+direct,Direct LLM,35,0,0.0,0.0,0.0,,,0.2962962962962963,0.8,0.24,0.0,0.0,127.05714285714286,0.000261,0.559,1.9395999999999998,1.0
+rag,Conventional RAG,35,0,0.0,0.0,0.0,,,0.5294117647058824,0.9,0.68,0.0,0.0,2084.8285714285716,0.002660485714285714,2.071,4.4902,1.0
+rag_verify,RAG + Verification,34,1,0.0,0.0,0.0,,,0.5294117647058824,0.9,0.6666666666666666,0.0,0.0,3506.294117647059,0.004919588235294117,2.8315,11.2802,1.0
+trust_aware,Trust-Aware RAG,34,1,0.0,0.0,0.0,,,0.6153846153846154,0.8888888888888888,0.8,0.4,0.0,8577.941176470587,0.01125935294117647,8.1835,17.93669999999999,1.8823529411764706
