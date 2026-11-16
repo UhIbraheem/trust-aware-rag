@@ -19,7 +19,7 @@ The design follows `../context/shared/04_build_spec.md`; choices the spec left o
 2. Put your `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` in `.env`. The Gemini key makes a Gemini model the judge (`config.yaml` → `models.judge`), a different model family from the Claude generator, so the system doesn't grade itself. Without it the judge falls back to Claude with a loud warning.
 3. `make papers` downloads about 20 seed PDFs from arXiv into `data/raw_pdfs/` (3 s between calls).
 4. `make ingest` parses, chunks, and embeds them into `data/index/` (the first run downloads bge-small, about 130 MB).
-5. `make demo` opens the Streamlit demo; or ask from the terminal:
+5. `make demo` opens the Streamlit demo at http://localhost:8501. Three one-click demo buttons load the presentation examples (verified answer, planted conflict, missing evidence); the sidebar toggle **Replay saved runs** shows the recorded runs from `demo_outputs/` with no API calls. Presenter scripts: `docs/demo_script.md`, `docs/script_ibraheem_slides_4-8.md`. Or ask from the terminal:
    ```bash
    uv run python -m tarag.ask --system trust_aware "How does Self-RAG decide when to retrieve?"
    uv run python -m tarag.ask --compare "..."
