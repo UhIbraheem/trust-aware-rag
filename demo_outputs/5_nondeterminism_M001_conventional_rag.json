@@ -1,0 +1,91 @@
+{
+  "system": "rag",
+  "question": "How do BELIEFRAG and Self-RAG differ in their approaches to deciding when to retrieve additional information, and what are the trade-offs between BELIEFRAG's explicit state tracking and Self-RAG's self-reflective critique mechanism?",
+  "answer": "I don't know based on the provided papers.\n\nWhile the context passages describe BELIEFRAG's approach in detail\u2014showing that it uses explicit state tracking across dimensions like \"sufficiency, reliability, conflict, uncertainty, evidence gaps, and acquisition cost\" to decide when to retrieve [P14-000]\u2014the passages do not contain sufficient information about Self-RAG's specific mechanism for deciding when to retrieve or how its self-reflective critique mechanism works. \n\nThe context only mentions \"Self-RAG*\" as a baseline in a common harness that \"isolates the decision to retrieve again\" [P14-015], but does not explain Self-RAG's actual approach or provide a comparison of the trade-offs between the two methods' decision-making mechanisms.",
+  "decision": "ABSTAIN",
+  "claims": [],
+  "citations": [
+    "P14-000",
+    "P14-015"
+  ],
+  "rounds": 1,
+  "tokens": 2221,
+  "cost_usd": 0.002881,
+  "latency_s": 12.783,
+  "trace": [
+    {
+      "step": "retrieve",
+      "query": "How do BELIEFRAG and Self-RAG differ in their approaches to deciding when to retrieve additional information, and what are the trade-offs between BELIEFRAG's explicit state tracking and Self-RAG's self-reflective critique mechanism?",
+      "chunk_ids": [
+        "P14-013",
+        "P14-000",
+        "P14-030",
+        "P14-010",
+        "P14-015"
+      ],
+      "scores": [
+        0.8232,
+        0.8219,
+        0.8193,
+        0.8188,
+        0.8122
+      ]
+    },
+    {
+      "step": "generate",
+      "n_context": 5,
+      "answer": "I don't know based on the provided papers.\n\nWhile the context passages describe BELIEFRAG's approach in detail\u2014showing that it uses explicit state tracking across dimensions like \"sufficiency, reliability, conflict, uncertainty, evidence gaps, and acquisition cost\" to decide when to retrieve [P14-000]\u2014the passages do not contain sufficient information about Self-RAG's specific mechanism for deciding when to retrieve or how its self-reflective critique mechanism works. \n\nThe context only mentions \"Self-RAG*\" as a baseline in a common harness that \"isolates the decision to retrieve again\" [P14-015], but does not explain Self-RAG's actual approach or provide a comparison of the trade-offs between the two methods' decision-making mechanisms."
+    }
+  ],
+  "support": null,
+  "contexts": [
+    {
+      "chunk_id": "P14-013",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "4 Experiments",
+      "text": "We evaluate BELIEFRAG in one shared harness so that differences come from the retrieval controller rather than from different tools or prompts. The language model acts as the agent\u2019s generator: it\n\nwrites search queries and final answers, but it cannot retrieve documents or execute actions by itself. The harness executes every RETRIEVE, REWRITE, VERIFY, ANSWER, STOP, or ABSTAIN action and records the resulting evidence, belief state, and cost. All compared methods therefore share the same generator, retriever, verifier, answer prompt, evaluator, and budget.",
+      "score": 0.8232
+    },
+    {
+      "chunk_id": "P14-000",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "Hongji Pu",
+      "text": "University of Illinois Urbana-Champaign hongjip2@illinois.edu\n\nAdaptive RAG uses signals such as confidence, relevance, support, and retrieval quality to decide when to search or correct evidence. In multi-step retrieval, however, these local signals must be combined into a persistent view of what the current evidence supports, what remains missing, and which action should follow. Existing methods often use such signals as separate triggers, making it difficult to preserve a coherent evidence state across a trajectory; we call this problem _evidence-state fragmentation_ . We introduce BELIEFRAG, a closedloop controller that updates an explicit state over sufficiency, reliability, conflict, uncertainty, evidence gaps, and acquisition cost, then chooses among retrieval, query rewriting, verification, answering, stopping, and abstention. Across six QA benchmarks with gpt-oss-120b, BELIEFRAG reaches mean token F1 0 _._ 572 with 3 _._ 89k tokens per question, outperforming fixed iterative retrieval (0 _._ 555 F1) while using 39% fewer tokens. The same quality\u2013cost pattern transfers to Qwen3-32B, where BELIEFRAG reaches 0 _._ 552 F1 versus 0 _._ 523 for iterative retrieval while using 35% fewer tokens. Analysis shows that the main gains come from corrective re-retrieval rather than pruning alone, while several belief dimensions are redundant and calibrated answerability plays the strongest operational role. Calibration improves threshold stability across related evidence sources, although source shift can still invalidate the same decision signal.",
+      "score": 0.8219
+    },
+    {
+      "chunk_id": "P14-030",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "6 Conclusion and Limitations",
+      "text": "BELIEFRAG treats retrieval as sequential evidence control. It reaches 0 _._ 572 mean F1 with 39% fewer tokens than Iterative RAG on gpt-oss-120b, and 0 _._ 552 with 35% fewer tokens on Qwen3-32B. Gains mainly come from evidence replacement and answerability-guided stopping. Limitations include lexical retrieval, only _n_ = 100 questions per dataset, backbone-specific calibration, selfjudged auxiliary metrics, and degraded transfer under evidence-source shift.",
+      "score": 0.8193
+    },
+    {
+      "chunk_id": "P14-010",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "3.4 How Beliefs Produce Actions",
+      "text": "BeliefRAG chooses among six actions:\n\n- _A_ = _{_ RETRIEVE _,_ REWRITE _,_ VERIFY _,_ ANSWER _,_ STOP _,_ ABSTAIN _}._\n\nRather than scoring them as unrelated choices, the main controller evaluates a short sequence of questions shown in Table 2.\n\n**Correcting bad evidence.** The controller checks correction before answering. A high conflict score means that the retained passages materially disagree; low reliability means that their combined relevance/support pattern is not trustworthy enough. The verifier can also return identifiers of passages it considers unhelpful; when that trigger is enabled, those passages provide an additional correction signal.\n\nCorrection is not simply deletion:\n\nVerification first removes the problematic passages, then the query is reformulated and a replacement retrieval is issued. This design matters because deleting weak evidence without replacing the missing information may leave the question even less answerable.\n\n**Deciding when to answer.** After correction is considered, the controller checks _p_<sup>ans</sup> _t_ . The default threshold is _\u03c4_ ans = 0 _._ 50: under the probability interpretation, the current evidence must be at least as likely to be answerable as not. The threshold is an operating point rather than a universal constant; when it is selected on a development/selection split, it is frozen before final evaluation.\n\n**Deciding whether to retrieve again.** If _p_<sup>ans</sup> _t < \u03c4_ ans, the agent does not automatically retrieve merely because it is uncertain. It asks a second question: _is one more retrieval likely to change the state from insufficient to sufficient?_ We estimate\n\nwhere _rt_ is the number of retrieval rounds already used and _\u03b1_ flip _, wr_<sup>flip</sup> _, wN_<sup>flip</sup><sup>_, w_</sup> _s_<sup>flip</sup> are retrieval-value coefficients fitted on the fit split (or replaced by the fixed fallback schedule reported in the Appendix). The default minimum acquisition value is 0 _._ 10. Thus another search is attempted only when it has at least the required estimated chance of making the evidence answerable and retrieval budget remains.\n\nNovelty then decides _how_ to continue. If the previous retrieval added useful new information ( _Nt \u2265_ 0 _._ 20 by default), the controller can issue another retrieval. If novelty is below 0",
+      "score": 0.8188
+    },
+    {
+      "chunk_id": "P14-015",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "4.2 Baselines and Backbones",
+      "text": "The primary comparison uses _gpt-oss-120b_ (OpenAI, 2025). We also repeat the six-dataset evaluation with _Qwen3-32B_ (Yang et al., 2025) as a second backbone; those results are reported in Appendix Tables 7\u20138. Within each backbone, the model writes search queries and final answers, while the shared harness executes retrieval and every controller action. The Qwen study uses the same HotpotQA train/dev calibration protocol, refitted for that backbone and then frozen across all six evaluation datasets. The baselines isolate increasingly adaptive forms of retrieval control. **No-**\n\n**RAG** is the closed-book control (Brown et al., 2020). **Static RAG** retrieves once and then answers (Lewis et al., 2020). **Iterative RAG** always follows the fixed multi-round schedule, showing what brute-force extra search can buy (Jiang et al., 2023). **Adaptive-** _k_ retrieves once but varies how many passages are kept from the score distribution (Taguchi et al., 2025), while **AdaptiveRAG** routes each question once to no, single-step, or iterative retrieval based on predicted complexity (Jeong et al., 2024). **Self-RAG*** is a commonharness retrieval-trigger variant that isolates the decision to retrieve again (Asai et al., 2024); **CRAG** evaluates the current evidence and, when it is poor, prunes, rewrites, and retrieves again (Yan et al., 2024). **RL-Search** is a prompted multi-step search controller using the Search-R1/R3-RAG interaction format, not an RL-trained reproduction (Jin et al., 2025; Li et al., 2025). BELIEFRAG uses the evolving evidence state to decide whether to correct, retrieve again, rewrite, answer, stop, or abstain.\n\nUnless an analysis states otherwise, every retrieving method can make at most three retrieval calls, receives top- _k_ = 5 passages per call, can take at most six controller actions, and has a 12ktoken budget. These limits are separate: retrieval rounds control how often search can occur, top- _k_ controls how many passages one search returns, the action limit caps controller decisions, and the token budget measures the total text processed by the model.",
+      "score": 0.8122
+    }
+  ],
+  "trust_report": "",
+  "conflicts": [],
+  "error": null
+}

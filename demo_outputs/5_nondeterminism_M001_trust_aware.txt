@@ -1,0 +1,10 @@
+$ uv run python -m tarag.ask --system trust_aware How do BELIEFRAG and Self-RAG differ in their approaches to deciding when to retrieve additional information, and what are the trade-offs between BELIEFRAG's explicit state tracking and Self-RAG's self-reflective critique mechanism?
+
+╭───────────────────────────────────────────────────────────── Trust-Aware RAG  ABSTAIN ─────────────────────────────────────────────────────────────╮
+│ The papers I have don't support an answer. None of the retrieved passages addressed the question. Also searched for: How does BELIEFRAG use        │
+│ explicit state tracking to decide when to retrieve additional information?; How does Self-RAG use self-reflective critique to determine when       │
+│ retrieval is needed?.                                                                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trust report: Abstained after 3 rounds; best support 0%
+tokens 12,085 | cost $0.0146 | latency 23.9s | rounds 3
+

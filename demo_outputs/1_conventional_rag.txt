@@ -1,0 +1,25 @@
+$ uv run python -m tarag.ask --system rag What does the CRAG retrieval evaluator do, and what actions can it trigger?
+
+╭───────────────────────────────────────────────────────────── Conventional RAG  ANSWER ─────────────────────────────────────────────────────────────╮
+│ # Answer                                                                                                                                           │
+│                                                                                                                                                    │
+│ The CRAG retrieval evaluator estimates the relevance score of retrieved documents to the input query [P03-008]. Based on these relevance scores,   │
+│ the evaluator quantifies confidence into three confidence degrees and triggers three corresponding actions [P03-008]:                              │
+│                                                                                                                                                    │
+│ 1. **Correct action**: If triggered, the retrieved documents will be refined into more precise knowledge strips through knowledge decomposition,   │
+│ filter, and recomposition [P03-008].                                                                                                               │
+│                                                                                                                                                    │
+│ 2. **Incorrect action**: If triggered, the retrieved documents will be discarded and web searches are resorted to as complementary knowledge       │
+│ sources for corrections [P03-008].                                                                                                                 │
+│                                                                                                                                                    │
+│ 3. **Ambiguous action**: When the evaluator cannot confidently make a correct or incorrect judgment, this soft and balanced action is triggered,   │
+│ which combines both the Correct and Incorrect approaches [P03-008].                                                                                │
+│                                                                                                                                                    │
+│ The retrieval evaluator is designed to be lightweight (0.77B) and operates at relatively low cost without requiring access to large and expensive  │
+│ LLMs [P03-010].                                                                                                                                    │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Citations:
+  [P03-008] Corrective Retrieval Augmented Generation / 4.1 Overview of Model Inference
+  [P03-010] Corrective Retrieval Augmented Generation / 4.2 Retrieval Evaluator
+tokens 2,174 | cost $0.0031 | latency 18.6s | rounds 1
+

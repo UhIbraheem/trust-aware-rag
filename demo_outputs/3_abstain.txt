@@ -1,0 +1,9 @@
+$ uv run python -m tarag.ask --system trust_aware What learning rate and batch size did SeaKR use to fine-tune its retriever on MS MARCO?
+
+╭───────────────────────────────────────────────────────────── Trust-Aware RAG  ABSTAIN ─────────────────────────────────────────────────────────────╮
+│ The papers I have don't support an answer. None of the retrieved passages addressed the question. Also searched for: SeaKR retriever fine-tuning   │
+│ learning rate MS MARCO; SeaKR retriever fine-tuning batch size MS MARCO.                                                                           │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trust report: Abstained after 3 rounds; best support 0%
+tokens 10,227 | cost $0.0116 | latency 17.6s | rounds 3
+

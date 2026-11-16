@@ -1,0 +1,280 @@
+{
+  "system": "trust_aware",
+  "question": "What learning rate and batch size did SeaKR use to fine-tune its retriever on MS MARCO?",
+  "answer": "The papers I have don't support an answer. None of the retrieved passages addressed the question. Also searched for: SeaKR retriever fine-tuning learning rate MS MARCO; SeaKR retriever fine-tuning batch size MS MARCO.",
+  "decision": "ABSTAIN",
+  "claims": [],
+  "citations": [],
+  "rounds": 3,
+  "tokens": 10225,
+  "cost_usd": 0.011633,
+  "latency_s": 16.486,
+  "trace": [
+    {
+      "step": "retrieve",
+      "query": "What learning rate and batch size did SeaKR use to fine-tune its retriever on MS MARCO?",
+      "chunk_ids": [
+        "P07-034",
+        "P07-030",
+        "P07-029",
+        "P07-021",
+        "P07-032"
+      ],
+      "scores": [
+        0.7022,
+        0.697,
+        0.6954,
+        0.6941,
+        0.694
+      ]
+    },
+    {
+      "step": "generate",
+      "n_context": 5,
+      "answer": "I don't know based on the provided papers.\n\nThe context passages provided do not contain information about the specific learning rate and batch size that SeaKR used to fine-tune its retriever on MS MARCO."
+    },
+    {
+      "step": "verify",
+      "n_claims": 0,
+      "support": 0.0,
+      "verdicts": [],
+      "retries": 0
+    },
+    {
+      "step": "decide",
+      "decision": "RETRIEVE_MORE",
+      "support": 0.0,
+      "t_answer": 0.8,
+      "rounds_used": 0
+    },
+    {
+      "step": "subquestions",
+      "subquestions": [
+        "SeaKR retriever fine-tuning learning rate MS MARCO",
+        "SeaKR retriever fine-tuning batch size MS MARCO"
+      ]
+    },
+    {
+      "step": "retrieve",
+      "query": "SeaKR retriever fine-tuning learning rate MS MARCO",
+      "chunk_ids": [
+        "P07-029",
+        "P07-010",
+        "P07-017",
+        "P07-016",
+        "P07-032"
+      ],
+      "scores": [
+        0.7692,
+        0.768,
+        0.7639,
+        0.7602,
+        0.7595
+      ]
+    },
+    {
+      "step": "retrieve",
+      "query": "SeaKR retriever fine-tuning batch size MS MARCO",
+      "chunk_ids": [
+        "P07-029",
+        "P07-017",
+        "P07-033",
+        "P07-001",
+        "P07-019"
+      ],
+      "scores": [
+        0.7729,
+        0.7659,
+        0.7625,
+        0.76,
+        0.7595
+      ]
+    },
+    {
+      "step": "generate",
+      "n_context": 11,
+      "answer": "I don't know based on the provided papers.\n\nThe context passages provided do not contain information about the specific learning rate and batch size that SeaKR used to fine-tune its retriever on MS MARCO. While the passages discuss SeaKR's implementation details, hyperparameters, and experimental setup, they do not mention MS MARCO or the specific learning rate and batch size values for retriever fine-tuning."
+    },
+    {
+      "step": "verify",
+      "n_claims": 0,
+      "support": 0.0,
+      "verdicts": [],
+      "retries": 0
+    },
+    {
+      "step": "decide",
+      "decision": "RETRIEVE_MORE",
+      "support": 0.0,
+      "t_answer": 0.8,
+      "rounds_used": 1
+    },
+    {
+      "step": "subquestions",
+      "subquestions": [
+        "SeaKR retriever fine-tuning learning rate MS MARCO",
+        "SeaKR retriever fine-tuning batch size MS MARCO"
+      ]
+    },
+    {
+      "step": "retrieve",
+      "query": "SeaKR retriever fine-tuning learning rate MS MARCO",
+      "chunk_ids": [
+        "P07-029",
+        "P07-010",
+        "P07-017",
+        "P07-016",
+        "P07-032"
+      ],
+      "scores": [
+        0.7692,
+        0.768,
+        0.7639,
+        0.7602,
+        0.7595
+      ]
+    },
+    {
+      "step": "retrieve",
+      "query": "SeaKR retriever fine-tuning batch size MS MARCO",
+      "chunk_ids": [
+        "P07-029",
+        "P07-017",
+        "P07-033",
+        "P07-001",
+        "P07-019"
+      ],
+      "scores": [
+        0.7729,
+        0.7659,
+        0.7625,
+        0.76,
+        0.7595
+      ]
+    },
+    {
+      "step": "generate",
+      "n_context": 11,
+      "answer": "I don't know based on the provided papers.\n\nThe context passages provided do not contain information about the specific learning rate and batch size that SeaKR used to fine-tune its retriever on MS MARCO. While the passages discuss SeaKR's implementation details, hyperparameters, and experimental setup, they do not mention MS MARCO fine-tuning parameters or a retriever fine-tuning process."
+    },
+    {
+      "step": "verify",
+      "n_claims": 0,
+      "support": 0.0,
+      "verdicts": [],
+      "retries": 0
+    },
+    {
+      "step": "decide",
+      "decision": "ABSTAIN",
+      "support": 0.0,
+      "t_answer": 0.8,
+      "rounds_used": 2
+    }
+  ],
+  "support": 0.0,
+  "contexts": [
+    {
+      "chunk_id": "P07-034",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "Ethical Considerations",
+      "text": "We discuss the ethical considerations and broader impact of SEAKR.\n\n**(1) Intended Usage.** SEAKR falls into the category of retrieval augmented generation, which is intended to increase the factual correctness of LLMs. Thus, the intention of our work is to improve the trustworthiness of LLM.\n\n**(2) Potential Misuse.** However, for detailed technology we adopted, it can be misused to create misleading information. For example, the selfaware uncertainty estimator can be used as an adversarial signal for model training, which could make models better at deceiving humans with uncertain information. Another issue is the increased integration of LLM and IR systems, which may be used to automate cyber manhunt.\n\n**(3) Risk Control.** SEAKR is developed upon open-sourced LLMs. We will also release our code. We hope that transparency helps to monitor and prevent its mis-usage.\n\n**(4) Intellectual Artifacts.** We cite the creator of our used intellectual artifacts. Specifically, we use 6 question answering benchmark dataset in this paper, they are 2WikiMultiHopQA (Ho et al., 2020), HotpotQA (Yang et al., 2018), IIRC (Ferguson et al., 2020), NaturalQuestion (Kwiatkowski et al., 2019), TriviaQA (Joshi et al., 2017), and SQuAD (Rajpurkar et al., 2016). We would also like to acknowledge creators of Self-RAG (Asai et al., 2023), FLARE (Jiang et al., 2023), and DRAGIN (Su et al., 2024) for sharing their codebases, which are used to reproduce their methods, along with IRCoT. All the used intellectual artifacts\u2019 license allows for academic usage.",
+      "score": 0.7022
+    },
+    {
+      "chunk_id": "P07-030",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "5.4 Case Study",
+      "text": "In Table 5, we show an example on how SEAKR answers a question from HotpotQA. The main observations are two folds\u2014 1) SEAKR accurately identifies its knowledge insufficiency. We observe this from its false pseudo-generation, where the LLM reckons the birthday of _Alejandro Jodorowsky_ as _7 July 1929_ . Luckily, SEAKR indeed gives a relatively high self-aware uncertainty estimation, and invokes retrieval timely. 2) SEAKR effectively integrates retrieved knowledge. We observe that the top-ranked knowledge from the search engine does not help with answering the question, while the knowledge that reduces the self-aware uncertainty most contains the information for the following step of reasoning. (More cases in Appendix A)",
+      "score": 0.697
+    },
+    {
+      "chunk_id": "P07-029",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "5.2 Backbone LLMs",
+      "text": "To examine whether SEAKR scales to more powerful LLMs, we substitute the backbone LLM with LLaMA-3 with 8 billion parameters, which is pretrained with more than 10 _\u00d7_ FLOPS than LLaMA-2 (7B). We also examine the effectiveness of alignment tuning of the backbone LLM, and compare with the chat version of LLaMA-2 and instruct version of LLaMA-3.\n\nFigure 3: Hyper-parameter search results.\n\nstate is extracted from the middle layer, at _l_ = 16. To determine the condition for the LLM to demand retrieval, we use _\u03b4 > \u2212_ 6 as the cut point to trigger retrieval, under which condition less than 80% questions cannot be answered correctly. Our implementation for SEAKR is in line with these results.\n\nTable 4 shows the comparisons. We find that SEAKR benefits from stronger backbone LLMs ( _i.e.,_ LLaMA-3), indicating that the effectiveness of SEAKR scales positively with the sophistication and capacity of the underlying language models. Another observation is that backbone LLMs with alignment tuning achieve higher performance. This is because of their better instruction-following capability to solve complex tasks.",
+      "score": 0.6954
+    },
+    {
+      "chunk_id": "P07-021",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.2 Experiment Results",
+      "text": "via self-aware uncertainty, while FLARE and DRAGIN superficially rely on output probability; 2) SEAKR is augmented with adaptive integration strategies, _i.e.,_ self-aware re-ranking and self-aware reasoning, while FLARE and DRAGIN neglect this part. This performance gain is mainly due to these two improvements. We will conduct ablation study (\u00a75.1) and case study (\u00a75.4) to verify these reasons.",
+      "score": 0.6941
+    },
+    {
+      "chunk_id": "P07-032",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "6 Conclusion",
+      "text": "In this paper, we propose self-aware knowledge retrieval (SEAKR) to adaptive RAG. SEAKR extracts self-aware uncertainty of LLMs from their internal states, and uses this as an indicator to invoke knowledge retrieval and dynamically integrate retrieved knowledge. Experiments on both complex QA and simple QA tasks show that SEAKR outperforms existing adaptive baselines.",
+      "score": 0.694
+    },
+    {
+      "chunk_id": "P07-010",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "3.2 Self-aware Re-ranking",
+      "text": "Traditional RAG ranks the retrieved knowledge according to its relevance to the posed query. This approach overlooks how the retrieved knowledge aligns with the intrinsic knowledge of LLMs, potentially leading to performance degradation when the retrieved information contradicts the model\u2019s internal knowledge. Unlike existing methods, SEAKR prioritizes the _utility of the retrieved knowledge in reducing the LLM\u2019s self-aware uncertainty_ . It selects the knowledge that most effectively reduces the LLM\u2019s uncertainty.\n\nSpecifically, SEAKR allows the search engine to retrieve multiple knowledge pieces. We preserve the top _N_ results and organize them along with previously generated rationales using the following template (Detailed in Appendix B.2):\n\n[In-Context Learning Examples] Rationale [r1] Rationale [r2]\n\nKnowledge Evidence: [k] For question: [q] Next Rationale:\n\nAs the search engine recalls top _N_ different knowledge snippets, SEAKR creates _N_ input contexts and evaluates their corresponding self-aware uncertainty from the LLM. The knowledge piece with the least uncertainty evaluated by _U_ ( _\u00b7_ ) is selected.",
+      "score": 0.768
+    },
+    {
+      "chunk_id": "P07-017",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.1.3 Implementation and Variable Control",
+      "text": "To implement SEAKR, we use LLaMA-2-chat with 7 billion parameters as the backbone LLM. The search engine is implemented with BM25 (Robertson et al., 2009) algorithm using Elastic Search. Following DRAGIN (Su et al., 2024), we use the English version Wikipedia dumped on December 20, 2018 as the external knowledge source. For simple QA, which does not require multiple knowledge evidence, we constrain the search time to 1. These choices and constraints are also applied to all our baseline methods for fair comparison.\n\nFor hyper-parameters, we empirically set the number of knowledge recalled by the search engine to _N_ = 3. We sample the hidden representation for _\u27e8_ `EOS` _\u27e9_ for _k_ = 20 times, and implement with vLLM (Kwon et al., 2023) for parallel inference. The self-aware uncertainty threshold _\u03b4_ is searched on with the development set. We 10 examples for incontext learning. The internal states are extracted\n\n5\n\n|Models|2W|iki|HP|QA|IIR|C|\n|---|---|---|---|---|---|---|\n||EM|F1|EM|F1|EM|F1|\n|CoT|14_._6|22_._3|18_._4|27_._5|13_._9|17_._3|\n|IR-CoT|18_._9|26_._5|21_._4|30_._4|17_._8|21_._6|\n|Self-RAG|4_._6|19_._6|6_._8|17_._5|0_._9|5_._7|\n|FLARE|14_._3|21_._3|14_._9|22_._1|13_._6|16_._4|\n|DRAGIN|22_._4|30_._0|23_._7|34_._2|19_._1|22_._9|\n|SEAKR|**30**_._**2 **|**36**_._**0 **|**27**_._**9 **|**39**_._**7 **|**19**_._**5 **|**23**_._**",
+      "score": 0.7639
+    },
+    {
+      "chunk_id": "P07-016",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.1.2 Baselines",
+      "text": "We mainly compare SEAKR with representative RAG models, which include:\n\n**Non-adaptive RAG** -based methods. _\u2022_ **Chainof-Thought (CoT)** (Wei et al., 2022) prompts an LLM to answer questions with multi-step explanations. We implement CoT with similar prompts as SEAKR by removing the retrieval-related instructions. _\u2022_ **IRCoT** (Trivedi et al., 2022) interweaves CoT reasoning with retrieval augmented generation strategy. IRCoT retrieves for every reasoning step by default and integrates the top-ranked knowledge.\n\n**Adaptive RAG** -based methods. _\u2022_ **Self-RAG** (Asai et al., 2023) fine-tunes the LLM to generate a special token to indicate whether they need retrieval. The LLM is also trained to criticize the retrieved knowledge. The training data is generated by GPT-4 (Achiam et al., 2023) with seed questions from NaturalQuestions (Kwiatkowski et al., 2019). _\u2022_ **FLARE** (Jiang et al., 2023) triggers retrieval when the LLM generates tokens with low probability. If so, it retrieves knowledge and regenerates the answer. The original FLARE does not support complex QA. We re-implement FLARE with IRCoT strategy to support evaluation on complex QA. _\u2022_ **DRAGIN** (Su et al., 2024) decides to retrieve when low-probability tokens are generated and reformulates the query based on attention weights.",
+      "score": 0.7602
+    },
+    {
+      "chunk_id": "P07-033",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "Limitations",
+      "text": "We discuss the limitations of SEAKR.\n\n**(1) Scope of Usage.** As SEAKR requires access to the internal state of LLMs, this limits the usability of SEAKR to open-sourced LLMs. However, the most powerful and widely adopted LLMs are still preserved by commercial companies, such as GPT series model. We still need to explore new ways to estimate the self-aware uncertainty from the output of the language model, rather than their internal states.\n\n**(2) Task Coverage.** We mainly evaluate SEAKR on short-form question answering tasks, neglecting a broad spectrum of natural language processing tasks, such as long-form question answering, creative writing, etc.\n\n**(3) Computation Issues.** To compute Gram determinant, SEAKR requires the backbone to conduct 20 pseudo-generations, which is computationally costly. We explore the engineering trick to mitigate this issue\u2014by deploying the backbone LLM with vLLM (Kwon et al., 2023), which implements paged attention to support parallel inference in a single batch. Thus, the latency of 20 pseudo-generation is roughly the same as a single pseudo-generation. All the experiments can be held on a single NVidia 3090 GPU with 24GiB GRAM.\n\n**(4) Model Scaling.** Due to our limited computation resources, we are not able to deploy LLMs larger than one with 8 billion parameters. As recent evidences suggest that model scaling is more closely related to training FLOPS, rather than model scale. We thus compare between LLaMA-2 (7B) and LLaMA-3 (8B) to verify whether SEAKR is scalable to more powerful LLMs. This is because although they have similar parameter scales, LLaMA-3 is trained on 10 _\u00d7_ more corpora, and thus 10 _\u00d7_ more FLOPS than LLaMA-2.\n\n**(5) Information Retrieval.** The authors would like to mention that, with the development of information retrieval technology, the second part of\n\nSEAKR ( _i.e.,_ Self-aware Re-ranking) could be surpassed by advanced IR methods, in the future.",
+      "score": 0.7625
+    },
+    {
+      "chunk_id": "P07-001",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "Abstract",
+      "text": "Adaptive Retrieval-Augmented Generation (RAG) is an effective strategy to alleviate hallucination of large language models (LLMs). It dynamically determines whether LLMs need external knowledge for generation and invokes retrieval accordingly. This paper introduces _Self-aware Knowledge Retrieval_ (SEAKR), a novel adaptive RAG model that extracts selfaware uncertainty of LLMs from their internal states. SEAKR activates retrieval when the LLMs present high self-aware uncertainty for generation. To effectively integrate retrieved knowledge snippets, SEAKR re-ranks them based on LLM\u2019s self-aware uncertainty to preserve the snippet that reduces their uncertainty to the utmost. To facilitate solving complex tasks that require multiple retrievals, SEAKR utilizes their self-aware uncertainty to choose among different reasoning strategies. Our experiments on both complex and simple Question Answering datasets show that SEAKR outperforms existing adaptive RAG methods. We release our code in our Github repository.",
+      "score": 0.76
+    },
+    {
+      "chunk_id": "P07-019",
+      "paper_id": "P07",
+      "title": "SeaKR: Self-aware Knowledge Retrieval for Adaptive Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.2 Experiment Results",
+      "text": "We evaluate all the methods with F1 measure and exact match (EM) score.\n\nWe show experiment results on complex QA tasks in Table 1. SEAKR achieves 36 _._ 0%, 39 _._ 7%, and 23 _._ 5% F1 scores on 2WikiMultiHop, HotpotQA, and IIRC, which outperforms the best baselines by 6 _._ 0%, 5 _._ 5%, and 0 _._ 6%, respectively. These results indicate that self-aware knowledge retrieval strategy is beneficial for solving complex questions. It is worth noting that IIRC is especially challenging as it requires many numerical reasoning steps, which is extremely difficult for LLMs with 7B parameters. As SEAKR does not optimize the numerical reasoning capability, the performance gain on IIRC is less obvious than on 2Wiki and HPQA.\n\nFor detailed analysis, we can see from the table that CoT reasoning, even without retrieval augmentation, can still solve a non-trivial amount of complex questions, reaching even 22 _._ 3%, 27 _._ 5%, and 17 _._ 3% F1 measures on the three datasets. This owns to questions that fully fall into the knowledge boundary of existing language models. As CoT utilizes similar reasoning prompts as SEAKR, with differences only in their retrieval-related instructions, the performance gap between CoT and SEAKR mainly lies in SEAKR\u2019s awareness of its knowledge insufficiency to answer the question. At the opposite extreme, IRCoT retrieves in every reasoning step, also lagging behind SEAKR. This observation testifies to our hypothesis that adaptively determining when to retrieve is necessary.\n\nCompared with the only fine-tuning based adaptive RAG method\u2014Self-RAG, we can see that\n\n|Model|N|Q|Trivi|aQA|SQu|AD|\n|---|---|---|---|---|---|---|\n||EM|F1|EM|F1|EM|F1|\n|CoT|13_._4|18_._7|42_._6|48_._6|8_._7|13_._6|\n|Self-RAG|**32**_._**3 **|**40**_._**2**|21_._2|37_._9|5_._1|18_",
+      "score": 0.7595
+    }
+  ],
+  "trust_report": "Abstained after 3 rounds; best support 0%",
+  "conflicts": [],
+  "error": null
+}

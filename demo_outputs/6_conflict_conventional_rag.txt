@@ -1,0 +1,17 @@
+$ uv run python -m tarag.ask --system rag --index conflict According to the Corrective Retrieval Augmented Generation paper's related work section, what is the key limitation of standard RAG methods that the passage highlights regarding retrieval quality?
+
+╭───────────────────────────────────────────────────────────── Conventional RAG  ANSWER ─────────────────────────────────────────────────────────────╮
+│ According to the Corrective Retrieval Augmented Generation paper's related work section, the key limitation of standard RAG methods regarding      │
+│ retrieval quality is that "standard RAG approaches have proven robust even when documents are partially relevant, as the generation system can     │
+│ effectively filter and integrate only the most useful information." [X05-000]                                                                      │
+│                                                                                                                                                    │
+│ However, the Introduction section highlights a more critical limitation: "most conventional RAG approaches indiscriminately incorporate the        │
+│ retrieved documents, regardless of whether these documents are relevant or not" [P03-003], and "a low-quality retriever is prone to introducing a  │
+│ substantial amount of irrelevant information, impeding the models from acquiring accurate knowledge and potentially misleading them, resulting in  │
+│ issues such as hallucinations" [P03-003].                                                                                                          │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Citations:
+  [X05-000] Corrective Retrieval Augmented Generation / 2 Related Work
+  [P03-003] Corrective Retrieval Augmented Generation / 1 Introduction
+tokens 2,100 | cost $0.0028 | latency 13.7s | rounds 1
+

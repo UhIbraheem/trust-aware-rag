@@ -1,0 +1,18 @@
+$ uv run python -m tarag.ask --system rag How do BELIEFRAG and Self-RAG differ in their approaches to deciding when to retrieve additional information, and what are the trade-offs between BELIEFRAG's explicit state tracking and Self-RAG's self-reflective critique mechanism?
+
+╭──────────────────────────────────────────────────────────── Conventional RAG  ABSTAIN ─────────────────────────────────────────────────────────────╮
+│ I don't know based on the provided papers.                                                                                                         │
+│                                                                                                                                                    │
+│ While the context passages describe BELIEFRAG's approach in detail—showing that it uses explicit state tracking across dimensions like             │
+│ "sufficiency, reliability, conflict, uncertainty, evidence gaps, and acquisition cost" to decide when to retrieve [P14-000]—the passages do not    │
+│ contain sufficient information about Self-RAG's specific mechanism for deciding when to retrieve or how its self-reflective critique mechanism     │
+│ works.                                                                                                                                             │
+│                                                                                                                                                    │
+│ The context only mentions "Self-RAG*" as a baseline in a common harness that "isolates the decision to retrieve again" [P14-015], but does not     │
+│ explain how Self-RAG's approach differs from BELIEFRAG's or what trade-offs exist between the two methods' decision-making mechanisms.             │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Citations:
+  [P14-000] BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence / Hongji Pu
+  [P14-015] BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence / 4.2 Baselines and Backbones
+tokens 2,225 | cost $0.0029 | latency 16.2s | rounds 1
+

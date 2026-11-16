@@ -1,0 +1,91 @@
+{
+  "system": "rag",
+  "question": "What does the CRAG retrieval evaluator do, and what actions can it trigger?",
+  "answer": "# Answer\n\nThe CRAG retrieval evaluator estimates the relevance score of retrieved documents to the input query [P03-008]. Based on these relevance scores, the evaluator quantifies confidence into three confidence degrees and triggers three corresponding actions [P03-008]:\n\n1. **Correct action**: If triggered, the retrieved documents will be refined into more precise knowledge strips through knowledge decomposition, filter, and recomposition [P03-008].\n\n2. **Incorrect action**: If triggered, the retrieved documents will be discarded and web searches are resorted to as complementary knowledge sources for corrections [P03-008].\n\n3. **Ambiguous action**: When the evaluator cannot confidently make a correct or incorrect judgment, this soft and balanced action is triggered, which combines both the Correct and Incorrect approaches [P03-008].\n\nThe retrieval evaluator is designed to be lightweight (0.77B) and operates at relatively low cost without requiring access to large and expensive LLMs [P03-010].",
+  "decision": "ANSWER",
+  "claims": [],
+  "citations": [
+    "P03-008",
+    "P03-010"
+  ],
+  "rounds": 1,
+  "tokens": 2174,
+  "cost_usd": 0.003066,
+  "latency_s": 18.588,
+  "trace": [
+    {
+      "step": "retrieve",
+      "query": "What does the CRAG retrieval evaluator do, and what actions can it trigger?",
+      "chunk_ids": [
+        "P03-013",
+        "P03-008",
+        "P03-010",
+        "P03-028",
+        "P14-004"
+      ],
+      "scores": [
+        0.7992,
+        0.7348,
+        0.7185,
+        0.7122,
+        0.7033
+      ]
+    },
+    {
+      "step": "generate",
+      "n_context": 5,
+      "answer": "# Answer\n\nThe CRAG retrieval evaluator estimates the relevance score of retrieved documents to the input query [P03-008]. Based on these relevance scores, the evaluator quantifies confidence into three confidence degrees and triggers three corresponding actions [P03-008]:\n\n1. **Correct action**: If triggered, the retrieved documents will be refined into more precise knowledge strips through knowledge decomposition, filter, and recomposition [P03-008].\n\n2. **Incorrect action**: If triggered, the retrieved documents will be discarded and web searches are resorted to as complementary knowledge sources for corrections [P03-008].\n\n3. **Ambiguous action**: When the evaluator cannot confidently make a correct or incorrect judgment, this soft and balanced action is triggered, which combines both the Correct and Incorrect approaches [P03-008].\n\nThe retrieval evaluator is designed to be lightweight (0.77B) and operates at relatively low cost without requiring access to large and expensive LLMs [P03-010]."
+    }
+  ],
+  "support": null,
+  "contexts": [
+    {
+      "chunk_id": "P03-013",
+      "paper_id": "P03",
+      "title": "Corrective Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.3 Action Trigger",
+      "text": "ing such a moderating and soft strategy can significantly contribute to strengthening the robustness and resilience of the system, fostering a more adaptable framework for optimal performance.\n\n**Discussion** Preliminary experiments of employing only the Correct and Incorrect actions show that the efficacy of CRAG was easily affected by the accuracy of the retrieval evaluator. The reason might be the distinct knowledge switch for all input cases, regardless of the level of confidence in their judgment. The design of the Ambiguous action\n\nsignificantly helps to mitigate the dependence on the accuracy of the retrieval evaluator.",
+      "score": 0.7992
+    },
+    {
+      "chunk_id": "P03-008",
+      "paper_id": "P03",
+      "title": "Corrective Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.1 Overview of Model Inference",
+      "text": "Figure 2 and Algorithm 1 present an overview of CRAG at inference, which designs corrective strategies to improve the robustness of generation. Given an input query and the retrieved documents from any retriever, a lightweight retrieval evaluator is constructed to estimate the relevance score of retrieved documents to the input query (Section 4.2). The relevance score is quantified into a total of three confidence degrees and then triggered the corresponding actions: {Correct, Incorrect, Ambiguous} (Section 4.3). If the action Correct is triggered, the retrieved documents will be refined into more precise knowledge strips. This refinement operation involves knowledge decomposition, filter, and recomposition (Section 4.4). If the action Incorrect is triggered, the retrieved documents will be discarded. Instead, web searches are resorted to and regarded as complementary knowledge sources for corrections (Section 4.5). Eventually, when it cannot confidently make a correct or incorrect judgment, a soft and balanced action Ambiguous which combines both of them is triggered. After optimizing the retrieval results, an arbitrary generative model can be adopted.",
+      "score": 0.7348
+    },
+    {
+      "chunk_id": "P03-010",
+      "paper_id": "P03",
+      "title": "Corrective Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "4.2 Retrieval Evaluator",
+      "text": "Contriever (Izacard et al., 2022) provided by Self-RAG were also adopted in our experiments. The relevance signals for fine-tuning the evaluator can be collected from the existing datasets. For example, PopQA (Mallen et al., 2023) provides the golden subject wiki title from wikipedia for each question. We can use that to track a not 100% relevant but rather high-quality passage. We utilized that as the relevance signals for fine-tuning the retrieval evaluator.<sup>2</sup> On the other hand, the negative samples for fine-tuning were all randomly sampled from the retrieval results, which are rather similar to the input query but\n\nnot relevant. More details about this fine-tuning step can be referred to in Appendix B.3. For every question, there are generally 10 documents retrieved. The question is concatenated with each single document as the input, and the evaluator predicts the relevance score for each questiondocument pair individually. We also tried to prompt ChatGPT to identify the retrieval relevance for comparison, but it underperforms as elaborated in Section 5.5. Based on these calculated relevance scores, a final judgment is made as to whether the retrieval is correct or not associated with the action trigger. In our proposed framework, the retrieval quality is evaluated at a relatively low cost without the need to have access to large and expensive LLMs. Compared with the critic model of Self-RAG (Asai et al., 2024) that instructiontuned LLaMA-2 (7B), the evaluator designed in CRAG demonstrates the advantages of being quite lightweight (0.77B).\n\n2https://huggingface.co/datasets/akariasai/PopQA\n\n|**Algorithm 1:**CRAG Inference|\n|---|\n|**Require :**_E_ (Retrieval Evaluator),_W_ (Query Rewriter),_G_(Generator)|\n|**Input**<br>**:**_x_(Input question),_D_ =_{d_1_, d_2_, ..., dk}_(Retrieved documents)<br>**Output :**_y_(Generated response)|\n|**1** _scorei_=_E_ evaluates the relevance of each pair (_x_,_di_),_di \u2208D_|\n|**2 Confidence**= Calculate and give a final judgment based on {_score_1_, score_2_, ...score",
+      "score": 0.7185
+    },
+    {
+      "chunk_id": "P03-028",
+      "paper_id": "P03",
+      "title": "Corrective Retrieval Augmented Generation",
+      "year": "2024",
+      "section": "6 Conclusion & Limitation",
+      "text": "This paper studies the problem where RAG-based approaches are challenged if retrieval goes wrong, thereby exposing inaccurate and misleading knowledge to generative LMs. Corrective Retrieval Augmented Generation is proposed to improve the robustness of generation. Essentially, a lightweight retrieval evaluator is to estimate and trigger three knowledge retrieval actions discriminately. With the further leverage of web search and optimized knowledge utilization, CRAG has significantly improved the ability of automatic self-correction and efficient utilization of retrieved documents. Experiments extensively demonstrate its adaptability to RAG-based approaches as well as generalizability across short- and long-form generation tasks. While we primarily proposed to improve the RAG framework from a corrective perspective and CRAG can be seamlessly coupled with various RAG-based approaches, fine-tuning an external retrieval evaluator is inevitable. How to eliminate this external evaluator and equip LLMs with better retrieval evaluation capabilities will be our future work.",
+      "score": 0.7122
+    },
+    {
+      "chunk_id": "P14-004",
+      "paper_id": "P14",
+      "title": "BELIEFRAG: Making Adaptive RAG State-Aware under Evolving Evidence",
+      "year": "2026",
+      "section": "2 Related Work",
+      "text": "**Adaptive RAG.** RAG retrieves evidence once before generation, leaving search depth fixed across queries (Lewis et al., 2020). Self-RAG learns reflection tokens for retrieval, relevance, support, and utility, but these judgments remain local to the current step (Asai et al., 2024). CRAG uses a retrieval-quality evaluator to trigger correction when evidence is poor, making evaluator reliability a key failure point (Yan et al., 2024). AdaptiveRAG routes queries among no retrieval, one-shot retrieval, and iterative retrieval, trading task difficulty against unnecessary search cost (Jeong et al., 2024).\n\n**Uncertainty and adaptive retrieval.** Adaptive retrieval must decide whether more evidence is still useful. Uncertainty is a natural signal, but its reliability varies across tasks and estimators (Moskvoretskii et al., 2025). In RAG, retrieved evidence can also change the meaning of confidence, so standard uncertainty scores may no longer track answer correctness (Soudani et al., 2025). SeaKR uses internal model states to guide retrieval and reranking (Yao et al., 2025), while CtrlA learns control signals directly from represen-\n\nFigure 1: **BeliefRAG as a closed-loop evidence controller.** The system converts the current evidence into diagnostic signals and a compact belief state, then applies fixed branch rules to choose among retrieval, rewriting, verification, answering, stopping, and abstention. Retrieval value and verifier feedback determine whether more evidence is worth acquiring and update the next iteration. The controller is non-RL; only the sufficiency and retrieval-value estimates are fitted from data.\n\ntations (Huanshuo et al., 2025). These results suggest that no single confidence signal is uniformly reliable.\n\n**Evidence quality and conflict.** Topically relevant evidence can still be misleading, and models may over-weight relevance when judging its quality (Wan et al., 2024). Retrieved evidence can conflict with parametric knowledge, biasing models toward faulty internal memory (Jin et al., 2024). Conflicting sources can also substantially degrade RAG performance (Pham et al., 2024). Retrieved context can make standard uncertainty estimates unreliable (Soudani et al., 2025). BeliefRAG therefore tracks evidence quality, conflict, and answerability across steps rather than relying on one relevance or confidence score.",
+      "score": 0.7033
+    }
+  ],
+  "trust_report": "",
+  "conflicts": [],
+  "error": null
+}
