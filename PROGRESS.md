@@ -1,5 +1,20 @@
 # Progress log
 
+## Status: prototype COMPLETE (Nov 16, 2026, final presentation)
+
+- [x] All four systems, verifier, decision loop, retrieve-more, conflict flag and abstention working end to end
+- [x] Evaluation done and judged (`results/latest/`); numbers used in the final slides
+- [x] Demo polished: glass "Aurora" theme (background borrowed from Flipdeck, `static/aurora.webp`), one-click demo
+      questions, side-by-side Conventional vs Trust-Aware (runs in parallel), per-round pipeline chips, conflict
+      panel showing the planted vs real sentence, readable claim table
+- [x] Offline safety net: "Replay saved runs" toggle + automatic fallback to `demo_outputs/*.json` if a live call fails
+- [x] All three demo questions re-run live on Nov 16: ANSWER (7/7 supported), FLAG CONFLICT (vs Conventional ANSWER), ABSTAIN after 3 rounds
+- [x] Presenter scripts: `docs/script_ibraheem_slides_4-8.md`, `docs/demo_script.md`
+- Live demo needs only `ANTHROPIC_API_KEY`. Gemini is only the `make eval` judge; if its billing lapses, set
+  `models.judge: claude-sonnet-4-5` (or any non-Haiku model) in `config.yaml` before re-running eval.
+- Remaining course item: final paper (ACM, 8–12 pages), due Nov 30 11:59 AM.
+
+
 ## Session 1: Fri Oct 16 – Sat Oct 17, 2026
 
 ### Done
