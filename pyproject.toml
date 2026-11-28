@@ -18,6 +18,7 @@ dependencies = [
     "sentence-transformers>=3.0",
     "streamlit>=1.38",
     "tiktoken>=0.7",
+    "torch>=2.4",
 ]
 
 [dependency-groups]
@@ -32,3 +33,12 @@ packages = ["src/tarag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# CPU-only torch on Linux so hosted builds (e.g. Streamlit Cloud) don't pull CUDA.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

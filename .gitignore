@@ -5,8 +5,6 @@ __pycache__/
 .pytest_cache/
 data/raw_pdfs/
 data/markdown/
-data/index/
-data/index_conflict/
 logs/
 results/*/
 !results/latest/
