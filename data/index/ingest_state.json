@@ -1,0 +1,110 @@
+{
+  "P01_2005.11401.pdf": {
+    "sha1": "62d3275b909c065c9b2695b5632b9b626d3589c5",
+    "paper_id": "P01",
+    "pages": 19,
+    "chunks": 32
+  },
+  "P02_2310.11511.pdf": {
+    "sha1": "53dea3c23b57c451e7b3a04e739cc3055a18eefb",
+    "paper_id": "P02",
+    "pages": 30,
+    "chunks": 35
+  },
+  "P03_2401.15884.pdf": {
+    "sha1": "0e2f3be9769d93012f1fe7b0d3f0387d79760d0d",
+    "paper_id": "P03",
+    "pages": 16,
+    "chunks": 29
+  },
+  "P04_2309.15217.pdf": {
+    "sha1": "8a40014650ef64145a7c1f316f6a184078f1b644",
+    "paper_id": "P04",
+    "pages": 8,
+    "chunks": 14
+  },
+  "P05_2411.06805.pdf": {
+    "sha1": "f0aeb56516b8d40cb530972ab846e0af964ab5ff",
+    "paper_id": "P05",
+    "pages": 22,
+    "chunks": 29
+  },
+  "P06_2408.08067.pdf": {
+    "sha1": "fe613e6f75101d9c67f8f7025d856de944b37144",
+    "paper_id": "P06",
+    "pages": 27,
+    "chunks": 30
+  },
+  "P07_2406.19215.pdf": {
+    "sha1": "66c3b2164d7d40bacabe22a28acb60bbacf752fc",
+    "paper_id": "P07",
+    "pages": 21,
+    "chunks": 35
+  },
+  "P08_2501.12835.pdf": {
+    "sha1": "a70b32f7198958f04322f2c1b916d0362da443ec",
+    "paper_id": "P08",
+    "pages": 29,
+    "chunks": 33
+  },
+  "P09_2412.18004.pdf": {
+    "sha1": "2b44e2a8681e431080afb4d867b67adaa4d6ae74",
+    "paper_id": "P09",
+    "pages": 19,
+    "chunks": 23
+  },
+  "P10_2507.09477.pdf": {
+    "sha1": "746575f830e07545d2fca63ccb408af0720217aa",
+    "paper_id": "P10",
+    "pages": 26,
+    "chunks": 43
+  },
+  "P11_2609.08267.pdf": {
+    "sha1": "f638d13c79a7fd0c8522559a88ca5f528e58c92e",
+    "paper_id": "P11",
+    "pages": 17,
+    "chunks": 31
+  },
+  "P12_2610.01936.pdf": {
+    "sha1": "0ffedd2dc9807744e05909dd774ac6c025fb3f8e",
+    "paper_id": "P12",
+    "pages": 36,
+    "chunks": 77
+  },
+  "P13_2610.21184.pdf": {
+    "sha1": "05018dabe2852d7e5ad45c711b4d759f3147e7ea",
+    "paper_id": "P13",
+    "pages": 17,
+    "chunks": 32
+  },
+  "P14_2609.39139.pdf": {
+    "sha1": "7e0be125da136ff69ca85cded0cf82c7dbc67f16",
+    "paper_id": "P14",
+    "pages": 20,
+    "chunks": 31
+  },
+  "P15_2609.16519.pdf": {
+    "sha1": "aaca10ec707d986fe317692936b443d54fe793d7",
+    "paper_id": "P15",
+    "pages": 14,
+    "chunks": 38
+  },
+  "P16_2607.14400.pdf": {
+    "sha1": "e3b5818147a5ca52298365c90a8d4ea3fe1646a3",
+    "paper_id": "P16",
+    "pages": 12,
+    "chunks": 26
+  },
+  "P17_2610.08452.pdf": {
+    "sha1": "2a8e234fb9063dbb51f128e875c872448266cdf9",
+    "paper_id": "P17",
+    "pages": 16,
+    "chunks": 26
+  },
+  "P18_2610.05034.pdf": {
+    "sha1": "d990ec334dacd1e3b02d1d4b6b3ac5b57d825176",
+    "paper_id": "P18",
+    "pages": 14,
+    "chunks": 27
+  }
+}
